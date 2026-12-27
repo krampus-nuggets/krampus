@@ -10,7 +10,7 @@ End-to-end documentation for the home route at `src/routes/+page.svelte`.
 
 | Relationship | System | Mechanism | Notes / doc |
 |--------------|--------|-----------|-------------|
-| `shared` | Root layout | `src/routes/+layout.svelte` | Favicon, locked viewport shell, Tailwind via `layout.css`. [SITE.md](./SITE.md) |
+| `shared` | Root layout | `src/routes/+layout.svelte` | Icons, SEO meta, locked viewport shell, Tailwind via `layout.css`. [SITE.md](./SITE.md) |
 | `consumes` | Three.js | Dynamic `import('./scene')` from `Wordmark.svelte` | `FontLoader`, `ShapeGeometry`, `LineSegments` |
 | `consumes` | Helvetiker typeface | `#lib/assets/helvetiker_regular.typeface.json` | Vendored Three.js example font; parsed, not fetched |
 | `must-not-affect` | Future portfolio routes | Route-local `src/routes/wordmark/` | Wordmark is not exported from `#lib`; replace `/` without moving a shared primitive |
@@ -99,7 +99,7 @@ src/routes/+layout.svelte
     v
 src/routes/+page.svelte
     |
-    | <title>krampus.</title>
+    | <title> from SITE_TITLE (#lib/meta.js)
     | [data-frame]  safe-area inset
     | [data-stage]  3px white border, black fill
     |
@@ -142,11 +142,11 @@ Pure helpers: `capPixelRatio()`, `cameraDistance()`, `shouldAnimate()`, `shouldA
 
 1. Visitor requests `/`. File: SvelteKit router over `src/routes`.
 2. `src/app.html` is the document shell (`viewport-fit=cover`).
-3. `src/routes/+layout.svelte` wraps children in `[data-shell]` and sets the favicon.
+3. `src/routes/+layout.svelte` wraps children in `[data-shell]` and writes icons plus site-wide meta (see [SITE.md](./SITE.md)).
 
 ### 2. Render (SSR)
 
-4. `src/routes/+page.svelte` writes `<title>krampus.</title>`, `[data-frame]`, and `[data-stage]`.
+4. `src/routes/+page.svelte` writes `<title>` from `SITE_TITLE` (`#lib/meta.js`), `[data-frame]`, and `[data-stage]`.
 5. `Wordmark.svelte` outputs `<h1>krampus.</h1>` and a canvas. `{@attach}` does not run on the server.
 
 ### 3. Hydrate (client)
@@ -162,7 +162,7 @@ Pure helpers: `capPixelRatio()`, `cameraDistance()`, `shouldAnimate()`, `shouldA
 
 12. Vitest `server` runs `fit.spec.ts`.
 13. Vitest `client` renders layout, page, and Wordmark and asserts DOM contracts (not WebGL pixels).
-14. Playwright opens `/` at 390×844, 768×1024, 1440×900, and 3440×1440 and asserts title, heading, canvas size, 3px white border, black fill, and no document scroll.
+14. Playwright opens `/` at 390×844, 768×1024, 1440×900, and 3440×1440 and asserts title, heading, canvas size, 3px white border, black fill, and no document scroll. A separate e2e case asserts head tags and that `/favicon.ico`, `/favicon.svg`, `/apple-touch-icon.png`, and `/site.webmanifest` return 200.
 
 ---
 
@@ -172,12 +172,12 @@ Pure helpers: `capPixelRatio()`, `cameraDistance()`, `shouldAnimate()`, `shouldA
 
 ```
 src/routes/
-  +layout.svelte                 # viewport shell, favicon, children
-  +layout.svelte.spec.ts         # component: children, favicon, no demo overlay
+  +layout.svelte                 # viewport shell, icons, SEO meta, children
+  +layout.svelte.spec.ts         # component: children, head tags, no demo overlay
   layout.css                     # Tailwind + html/body lock
-  +page.svelte                   # inset frame + stage
-  +page.svelte.spec.ts           # component: heading, border, black fill
-  page.svelte.e2e.ts             # Playwright: four viewports, no scroll
+  +page.svelte                   # inset frame + stage; title from SITE_TITLE
+  +page.svelte.spec.ts           # component: heading, title, border, black fill
+  page.svelte.e2e.ts             # Playwright: four viewports, no scroll, metadata
   wordmark/
     Wordmark.svelte              # h1 + canvas {@attach}
     Wordmark.svelte.spec.ts      # component: heading + canvas
@@ -190,8 +190,8 @@ src/routes/
 
 ```
 src/lib/
+  meta.ts                                    # SITE_TITLE used by this page’s <title>
   assets/
-    favicon.svg                              # layout favicon
     helvetiker_regular.typeface.json         # vendored Three.js example font
 ```
 
@@ -263,7 +263,7 @@ Defined in: `src/routes`
 [/]
     |
     v
-+layout.svelte (shell, favicon)
++layout.svelte (shell, icons, SEO meta)
     |
     `-- / ----> +page.svelte ----> wordmark/Wordmark.svelte
 ```
@@ -284,7 +284,7 @@ No `+page.ts` or `+page.server.ts`. The page takes no `data`.
 
 File: `src/routes/+page.svelte` `<svelte:head>` and `src/routes/layout.css`
 
-1. Every visit sets `<title>krampus.</title>` so SvelteKit route announcements and the tab title match the wordmark.
+1. Every visit sets `<title>` from `SITE_TITLE` (`#lib/meta.js`) so SvelteKit route announcements and the tab title match the wordmark. Favicons and other head tags are layout-owned; see [SITE.md](./SITE.md).
 2. The non-scrolling viewport is a layout concern; this page assumes `html, body` and `[data-shell]` are `overflow: hidden` and `100dvh`.
 3. The canvas is decorative. The `h1` remains in the accessibility tree.
 

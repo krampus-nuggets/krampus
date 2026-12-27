@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { SITE_TITLE } from '#lib/meta.js';
 	import Wordmark from './wordmark/Wordmark.svelte';
 </script>
 
 <svelte:head>
-	<title>krampus.</title>
+	<title>{SITE_TITLE}</title>
 </svelte:head>
 
 <div class="frame" data-frame>

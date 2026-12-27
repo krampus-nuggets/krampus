@@ -13,12 +13,14 @@ krampus
 │  ├─ app.d.ts              # App namespace types
 │  ├─ lib/
 │  │  ├─ index.ts           # #lib barrel
-│  │  └─ assets/            # favicon, vendored typeface
+│  │  ├─ meta.ts            # site name, title, description, URL helpers
+│  │  └─ assets/            # vendored typeface
 │  └─ routes/
 │     ├─ +layout.svelte     # root layout
 │     ├─ layout.css         # Tailwind entry + viewport lock
 │     ├─ +page.svelte       # home
 │     └─ wordmark/          # route-local 3D wordmark (placeholder)
+├─ static/                  # unhashed public files (robots, favicons, webmanifest)
 ├─ __docs/                  # project documentation
 ├─ .cursor/
 │  ├─ mcp.json              # MCP servers
@@ -37,6 +39,7 @@ krampus
 | `src/lib` | Shared UI and modules. Imported as `#lib` / `#lib/*` (see `package.json` `imports`). SvelteKit `$lib` also exists; prefer `#lib`. |
 | `src/app.html` | Document shell. `%sveltekit.head%` and `%sveltekit.body%`. |
 | `src/app.d.ts` | `App` namespace (`Error`, `Locals`, `PageData`, `PageState`, `Platform`). |
+| `static/` | Files served at well-known URLs without hashing: `robots.txt`, favicons, `site.webmanifest`. |
 | `__docs` | End-to-end documentation. Catalog: [`README.md`](./README.md). Template: [`__TEMPLATE.md`](./__TEMPLATE.md). |
 | `.cursor/mcp.json` | MCP servers for this project. |
 | `.cursor/rules` | Project rules (`base.mdc`, `docs.mdc`, `test.mdc`). |
@@ -52,6 +55,7 @@ krampus
 | Page or layout | `src/routes/.../+page.svelte` / `+layout.svelte` |
 | Route-local UI used by one page | Next to that route, not in `src/lib` |
 | Shared component or module | `src/lib/...`, exported through `#lib` when it is a public entry |
+| Well-known public URL (`/favicon.ico`, `/robots.txt`, `/site.webmanifest`) | `static/` |
 | SvelteKit server load / form action / API | `+page.server.ts`, `+layout.server.ts`, or `+server.ts` next to the route |
 | App-wide types | `src/app.d.ts` |
 | Documentation | `__docs/{NAME}.md` from [`__TEMPLATE.md`](./__TEMPLATE.md), plus a catalog row in [`README.md`](./README.md) |

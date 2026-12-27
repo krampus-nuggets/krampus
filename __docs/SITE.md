@@ -8,7 +8,7 @@ End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is th
 
 | Relationship | System | Mechanism | Notes / doc |
 |--------------|--------|-----------|-------------|
-| `shared` | Root layout | `src/routes/+layout.svelte` | Favicon, locked `100dvh` shell, Tailwind via `layout.css` |
+| `shared` | Root layout | `src/routes/+layout.svelte` | Icons, SEO/social meta, locked `100dvh` shell, Tailwind via `layout.css` |
 | `sibling` | Home placeholder | `/` | Frame, wordmark, tests. [HOME.md](./HOME.md) |
 | `consumes` | Vite / SvelteKit | `vite.config.ts` | Dev server, build, adapter-auto, forced runes |
 | `consumes` | Three.js | `three` in `package.json` | Used only by the home wordmark; see [HOME.md](./HOME.md) |
@@ -49,7 +49,7 @@ Repo layout is [BASE.md](./BASE.md).
 
 ### End-to-end narrative
 
-A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which injects the favicon, imports Tailwind via `layout.css`, and wraps the page in a black non-scrolling shell. `/` is the placeholder home documented in [HOME.md](./HOME.md): inset frame, 3px white border, spinning “krampus.” wordmark. There are no other public routes.
+A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which injects favicon and webmanifest links, site-wide SEO and social meta from `#lib/meta.js`, imports Tailwind via `layout.css`, and wraps the page in a black non-scrolling shell. `/` is the placeholder home documented in [HOME.md](./HOME.md): inset frame, 3px white border, spinning “krampus.” wordmark. There are no other public routes.
 
 ### In scope / out of scope
 
@@ -102,12 +102,12 @@ src/app.html
 src/routes/+layout.svelte
     |
     | layout.css (Tailwind + 100dvh overflow lock)
-    | favicon from #lib/assets/favicon.svg
+    | #lib/meta.js + static/ icons in svelte:head
     | [data-shell]
     | {@render children()}
     |
     `-- /  --> src/routes/+page.svelte
-               placeholder home  (HOME.md)
+               title krampus. + placeholder home  (HOME.md)
 ```
 
 ### HTML shell (`src/app.html`)
@@ -116,7 +116,7 @@ Document template. `lang="en"`, viewport meta with `viewport-fit=cover` (safe-ar
 
 ### Root layout (`src/routes/+layout.svelte`)
 
-Wraps every page. Sets the favicon in `<svelte:head>`, then renders children inside `[data-shell]` (`100dvh`, overflow hidden, black).
+Wraps every page. Writes icon links, description, theme-color, Open Graph, Twitter, canonical, and JSON-LD `WebSite` in `<svelte:head>`, then renders children inside `[data-shell]` (`100dvh`, overflow hidden, black).
 
 ### Home (`/`)
 
@@ -124,7 +124,7 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 ### Shared library (`src/lib`)
 
-`#lib` maps to `src/lib` via `package.json` `imports`. The barrel `src/lib/index.ts` is empty. Assets: favicon and the Helvetiker typeface used by the home wordmark.
+`#lib` maps to `src/lib` via `package.json` `imports`. The barrel `src/lib/index.ts` is empty. Site identity lives in `src/lib/meta.ts` (imported as `#lib/meta.js`). Favicons and `site.webmanifest` live in `static/`. The Helvetiker typeface for the home wordmark stays in `#lib/assets`.
 
 ---
 
@@ -136,20 +136,20 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 2. `src/app.html` is the document shell.
 3. `src/routes/+layout.svelte` runs for every match:
    - Imports `./layout.css`
-   - Imports favicon from `#lib/assets/favicon.svg`
+   - Imports `#lib/meta.js`, `asset()` from `$app/paths`, and `page` from `$app/state`
    - Receives `children` via `$props()` (`LayoutProps` from `./$types`)
 
 ### 2. Render
 
-4. Layout writes the favicon `<link>` in `<svelte:head>`.
+4. Layout writes icon `<link>`s (`asset()` against `static/`), description, theme-color, color-scheme, Open Graph, Twitter, canonical, and JSON-LD in `<svelte:head>`. `canonicalUrl()` / `absoluteUrl()` use the request origin when `page.url` is `http:` or `https:`.
 5. Layout renders `[data-shell]` then `{@render children()}`.
-6. `/` follows the home flow in [HOME.md](./HOME.md) (frame, heading, client-only Three.js).
+6. `/` writes `<title>` from `SITE_TITLE` and follows the home flow in [HOME.md](./HOME.md) (frame, heading, client-only Three.js).
 
 ### 3. Tests
 
-7. Vitest `server` runs `src/routes/wordmark/fit.spec.ts`.
+7. Vitest `server` runs `src/lib/meta.spec.ts` and `src/routes/wordmark/fit.spec.ts`.
 8. Vitest `client` renders `+layout.svelte`, `+page.svelte`, and `Wordmark.svelte`.
-9. Playwright e2e builds the app, previews on port 4173, and asserts `/` at four viewports. Details in [HOME.md](./HOME.md).
+9. Playwright e2e builds the app, previews on port 4173, asserts `/` at four viewports, and checks head tags plus `static/` icon URLs. Details in [HOME.md](./HOME.md).
 
 ### 4. Result
 
@@ -163,7 +163,7 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 ```
 src/routes/
-  +layout.svelte                         # root layout: favicon, viewport shell
+  +layout.svelte                         # root layout: icons, SEO meta, viewport shell
   +layout.svelte.spec.ts                 # component test
   layout.css                             # Tailwind + html/body lock
   +page.svelte                           # placeholder home
@@ -177,8 +177,9 @@ src/routes/
 ```
 src/lib/
   index.ts                               # #lib barrel (empty)
+  meta.ts                                # SITE_* strings, canonicalUrl, websiteJsonLd
+  meta.spec.ts                           # unit tests for meta helpers
   assets/
-    favicon.svg                          # layout favicon
     helvetiker_regular.typeface.json     # home wordmark font
 ```
 
@@ -187,6 +188,15 @@ src/lib/
 ```
 src/app.html                             # HTML template (viewport-fit=cover)
 src/app.d.ts                             # App namespace stubs
+static/
+  robots.txt                             # allow crawling
+  favicon.ico                            # legacy shortcut icon
+  favicon.svg                            # SVG favicon (raster-in-SVG)
+  favicon-96x96.png                      # PNG favicon
+  apple-touch-icon.png                   # 180x180 Apple touch icon
+  web-app-manifest-192x192.png           # PWA / OG icon
+  web-app-manifest-512x512.png           # PWA / og:image
+  site.webmanifest                       # name, start_url, any + maskable icons
 vite.config.ts                           # plugins, adapter-auto, runes, Vitest projects
 playwright.config.ts                     # webServer on 4173, *.e2e.{ts,js}
 package.json                             # Yarn scripts, #lib imports, three
@@ -214,14 +224,21 @@ Home page modules (`Wordmark`, `createWordmark`, `fit.ts`) are documented in [HO
 
 ### Root layout (`src/routes/+layout.svelte`)
 
-1. Import `layout.css`, favicon, `LayoutProps`
+1. Import `layout.css`, `asset` from `$app/paths`, `page` from `$app/state`, `#lib/meta.js`, `LayoutProps`
 2. `let { children }: LayoutProps = $props()`
-3. `<svelte:head>` favicon link
-4. `[data-shell]` wrapping `{@render children()}`
+3. `$derived` `canonicalUrl(page.url)`, `absoluteUrl(page.url, OG_IMAGE_PATH)`, and `JSON.stringify(websiteJsonLd(page.url))`
+4. `<svelte:head>`: description, theme-color, color-scheme, apple-mobile-web-app-title; PNG / SVG / ICO / apple-touch / manifest links via `asset()`; canonical; Open Graph; Twitter `summary`; JSON-LD via `<svelte:element this={'script'} type="application/ld+json">`
+5. `[data-shell]` wrapping `{@render children()}`
+
+`asset()` takes unhashed `static/` filenames without a leading slash (`favicon.svg`, not `/favicon.svg`) because SvelteKit’s `AssetPath` type is that union.
+
+### Site identity (`src/lib/meta.ts`)
+
+Imported as `#lib/meta.js`. Constants: `SITE_NAME` (`Krampus`), `SITE_TITLE` (`krampus.`), `SITE_DESCRIPTION` (`Personal developer portfolio.`), `THEME_COLOR` (`#000000`). Helpers: `canonicalUrl()`, `absoluteUrl()`, `websiteJsonLd()`. `canonicalUrl()` and `absoluteUrl()` emit origin-absolute URLs only for `http:` / `https:` `SiteUrl`s (SvelteKit’s client placeholder URL is `a:`). Isolated layout component tests therefore see pathname fallbacks (`/` and `/web-app-manifest-512x512.png`); e2e against preview sees real origins.
 
 ### `#lib` barrel (`src/lib/index.ts`)
 
-Empty placeholder. Shared public exports should be added here (or imported via `#lib/{path}`) when portfolio modules exist. The typeface is imported as `#lib/assets/helvetiker_regular.typeface.json`, not through the barrel.
+Empty placeholder. Shared public exports should be added here (or imported via `#lib/{path}.js`) when portfolio modules exist. Meta is imported as `#lib/meta.js`, not through the barrel. The typeface is imported as `#lib/assets/helvetiker_regular.typeface.json`.
 
 ---
 
@@ -237,7 +254,7 @@ Defined in: `src/routes`
 [/]
     |
     v
-+layout.svelte (favicon, Tailwind, locked shell)
++layout.svelte (icons, SEO meta, Tailwind, locked shell)
     |
     `-- / --------------------> +page.svelte
 ```
@@ -260,8 +277,10 @@ File: `src/routes/+layout.svelte` and `src/routes/layout.css`
 
 1. `layout.css` imports Tailwind and registers `@tailwindcss/typography`. It also sets `html, body` to `100dvh`, `overflow: hidden`, `overscroll-behavior: none`, and a black background so the placeholder cannot scroll.
 2. `[data-shell]` repeats the `100dvh` / overflow lock so the `display: contents` wrapper in `app.html` still fills the viewport.
-3. The layout sets the favicon from `#lib/assets/favicon.svg`.
-4. `viewport-fit=cover` in `src/app.html` lets the home frame pad with `env(safe-area-inset-*)`.
+3. The layout owns site-wide head tags. Icon hrefs use `asset()` against `static/` (`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest`). Copy and URL helpers come from `#lib/meta.js`. Canonical and `og:url` are origin + pathname (no query). `og:image` is an absolute URL to `/web-app-manifest-512x512.png`. Twitter card is `summary`. JSON-LD is a `WebSite` node (`name`, `url`, `description`).
+4. `static/site.webmanifest` sets `name` / `short_name` `Krampus`, `start_url` `/`, `theme_color` / `background_color` `#000000`, and 192/512 icons with both `any` and `maskable` purposes.
+5. `/` still sets `<title>` from `SITE_TITLE` so the tab title matches the wordmark. See [HOME.md](./HOME.md).
+6. `viewport-fit=cover` in `src/app.html` lets the home frame pad with `env(safe-area-inset-*)`.
 
 Re-enable scrolling: change `layout.css` and `[data-shell]` when the first scrolling page lands, and update this document.
 
@@ -314,9 +333,16 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 ### Recipe: Add a library module
 
-1. Add `src/lib/{path}/{module}.ts` with `{module}.spec.ts`. Import as `#lib/{path}`.
+1. Add `src/lib/{path}/{module}.ts` with `{module}.spec.ts`. Import as `#lib/{path}.js`.
 2. Do not put shared logic in a `+page.svelte`. Do not skip the unit test.
 3. Verify: `yarn test:unit`.
+
+### Recipe: Change site identity
+
+1. Edit the constants in `src/lib/meta.ts` (`SITE_NAME`, `SITE_TITLE`, `SITE_DESCRIPTION`, `THEME_COLOR`). Keep `SITE_TITLE` in sync with the home wordmark.
+2. Mirror `name`, `short_name`, `description`, and `theme_color` in `static/site.webmanifest`.
+3. Replace files in `static/` if the icon artwork changes. `asset()` filenames in `+layout.svelte` must match files that exist there.
+4. Verify: `yarn check`, then `yarn test`.
 
 ### Recipe: Add an environment variable
 
@@ -340,6 +366,18 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 `adapter-auto` defers the host decision. A real deploy will need an explicit adapter and a Deployment update here.
 
+### Raster-in-SVG favicon
+
+`static/favicon.svg` is a ~494KB raster embedded in SVG. Modern browsers prefer the SVG `<link rel="icon">` and will download it. A true vector replacement is out of scope until a source SVG exists.
+
+### No production origin
+
+Canonical, `og:url`, and `og:image` use the request origin from `page.url`. There is no hardcoded production host. Isolated component tests see SvelteKit’s `a:` placeholder URL and fall back to pathnames.
+
+### Square Open Graph image
+
+`og:image` is the 512×512 web-app icon, so the Twitter card is `summary` rather than `summary_large_image`. A dedicated 1200×630 image is not in the tree.
+
 ### No portfolio information architecture
 
 There are no about, work, or contact routes. Add Page documents when those routes exist; do not grow this Application doc into a page catalog.
@@ -356,4 +394,5 @@ There are no about, work, or contact routes. Add Page documents when those route
 | **e2e test** | Playwright test matching `*.e2e.{ts,js}` |
 | **placeholder** | Temporary `/` UI documented in [HOME.md](./HOME.md) |
 | **runes** | Svelte 5 reactivity API; forced on for project files in `vite.config.ts` |
+| **`site.webmanifest`** | Web app manifest at `/site.webmanifest` (name, icons, theme color, `standalone`) |
 | **unit test** | Vitest node test matching `*.{test,spec}.{js,ts}` excluding Svelte specs |
