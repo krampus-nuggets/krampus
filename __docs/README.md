@@ -21,7 +21,8 @@ Document kinds:
 | Document | Kind | Role | Primary code roots |
 |----------|------|------|--------------------|
 | [BASE.md](./BASE.md) | Project | Repo layout and where code belongs | `src/`, `__docs/`, `.cursor/` |
-| [SITE.md](./SITE.md) | Application | SvelteKit portfolio app (currently the bootstrap welcome page and demo add-ons) | `src/routes`, `src/lib`, `vite.config.ts` |
+| [SITE.md](./SITE.md) | Application | SvelteKit portfolio app (currently a full-viewport 3D placeholder on `/`) | `src/routes`, `src/lib`, `vite.config.ts` |
+| [HOME.md](./HOME.md) | Page | Placeholder `/` — black inset frame and spinning Three.js “krampus.” wordmark | `src/routes/+page.svelte`, `src/routes/wordmark/` |
 
 ## Authoring checklist
 

@@ -13,12 +13,17 @@ krampus
 │  ├─ app.d.ts              # App namespace types
 │  ├─ lib/
 │  │  ├─ index.ts           # #lib barrel
-│  │  └─ assets/            # static assets imported from code
+│  │  ├─ meta.ts            # site name, title, description, URL helpers
+│  │  └─ assets/            # vendored typeface
 │  └─ routes/
+│     ├─ +layout.ts         # prerender, trailingSlash
 │     ├─ +layout.svelte     # root layout
-│     ├─ layout.css         # Tailwind entry
-│     └─ +page.svelte       # home
+│     ├─ layout.css         # Tailwind entry + viewport lock
+│     ├─ +page.svelte       # home
+│     └─ wordmark/          # route-local 3D wordmark (placeholder)
+├─ static/                  # unhashed public files (robots, favicons, webmanifest)
 ├─ __docs/                  # project documentation
+├─ .github/workflows/       # GitHub Actions (Pages CI and deploy)
 ├─ .cursor/
 │  ├─ mcp.json              # MCP servers
 │  └─ rules/                # Cursor rules
@@ -36,7 +41,9 @@ krampus
 | `src/lib` | Shared UI and modules. Imported as `#lib` / `#lib/*` (see `package.json` `imports`). SvelteKit `$lib` also exists; prefer `#lib`. |
 | `src/app.html` | Document shell. `%sveltekit.head%` and `%sveltekit.body%`. |
 | `src/app.d.ts` | `App` namespace (`Error`, `Locals`, `PageData`, `PageState`, `Platform`). |
+| `static/` | Files served at well-known URLs without hashing: `robots.txt`, favicons, `site.webmanifest`. |
 | `__docs` | End-to-end documentation. Catalog: [`README.md`](./README.md). Template: [`__TEMPLATE.md`](./__TEMPLATE.md). |
+| `.github/workflows` | CI and GitHub Pages deploy. [`pages.yml`](../.github/workflows/pages.yml) runs on same-repo `dev` → `main` PRs and on push to `main`. |
 | `.cursor/mcp.json` | MCP servers for this project. |
 | `.cursor/rules` | Project rules (`base.mdc`, `docs.mdc`, `test.mdc`). |
 | `README.md` | Overview and getting started only. |
@@ -51,6 +58,7 @@ krampus
 | Page or layout | `src/routes/.../+page.svelte` / `+layout.svelte` |
 | Route-local UI used by one page | Next to that route, not in `src/lib` |
 | Shared component or module | `src/lib/...`, exported through `#lib` when it is a public entry |
+| Well-known public URL (`/favicon.ico`, `/robots.txt`, `/site.webmanifest`) | `static/` |
 | SvelteKit server load / form action / API | `+page.server.ts`, `+layout.server.ts`, or `+server.ts` next to the route |
 | App-wide types | `src/app.d.ts` |
 | Documentation | `__docs/{NAME}.md` from [`__TEMPLATE.md`](./__TEMPLATE.md), plus a catalog row in [`README.md`](./README.md) |
@@ -58,6 +66,7 @@ krampus
 | Unit test | `*.spec.ts` next to the module |
 | Component test | `*.svelte.spec.ts` next to the `.svelte` file |
 | E2e test | `*.e2e.ts` next to the page |
+| GitHub Actions workflow | `.github/workflows/{name}.yml` |
 
 Do not invent a `packages/` or `infra/` tree. This is one app.
 
@@ -79,10 +88,11 @@ A new page typically needs all three layers. See `.cursor/rules/test.mdc`.
 
 | File | Role |
 |------|------|
-| [`vite.config.ts`](../vite.config.ts) | `enhancedImages`, Tailwind, `sveltekit` with `adapter-auto` and runes forced for non-`node_modules` files, Vitest `client` / `server` projects |
+| [`vite.config.ts`](../vite.config.ts) | `enhancedImages`, Tailwind, `sveltekit` with `adapter-static`, `BASE_PATH` / `ORIGIN`, and runes forced for non-`node_modules` files, Vitest `client` / `server` projects |
 | [`tsconfig.json`](../tsconfig.json) | Extends `$app/tsconfig`, `strict: true` |
-| [`playwright.config.ts`](../playwright.config.ts) | Builds and previews on port 4173, matches `*.e2e.{ts,js}` |
-| [`package.json`](../package.json) | Yarn scripts, `#lib` import map |
+| [`playwright.config.ts`](../playwright.config.ts) | Builds and previews on port 4173 with `ORIGIN=http://localhost:4173`, matches `*.e2e.{ts,js}` |
+| [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) | Parallel `check` / `test` / `e2e`, then `build`; `deploy` on push to `main` |
+| [`package.json`](../package.json) | Yarn scripts, `#lib` import map, `packageManager` |
 
 ## Informative surfaces
 
