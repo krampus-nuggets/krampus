@@ -1,56 +1,69 @@
-# sv
+<!-- HEADER -->
+<p align="center">
+    <a
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://en.wikipedia.org/wiki/Krampus"
+    >
+        <img
+            alt="krampus-header"
+            width="250px"
+            src="https://res.cloudinary.com/wemakeart/image/upload/v1798402285/github-projects/krampus/rubberhose-krampus-simple-1024x1024_drgejq.png"
+        >
+    </a>
+</p>
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+# Krampus
 
-## Creating a project
+Krampus is a personal developer portfolio built with SvelteKit. The site is a single TypeScript app: Svelte 5 (runes), Tailwind CSS, Vitest, and Playwright. The package manager is Yarn.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Layout
 
-```sh
-# create a new project
-npx sv create my-app
+```txt
+krampus
+├─ src/
+│  ├─ routes/          # pages and layouts
+│  └─ lib/             # shared modules and components (#lib)
+├─ __docs/             # project documentation
+└─ .cursor/            # MCP config and project rules
 ```
 
-To recreate this project with the same configuration:
+| Path | Role |
+|------|------|
+| `src/routes` | SvelteKit pages and layouts |
+| `src/lib` | Shared UI and modules, imported as `#lib` |
+| `__docs` | End-to-end documentation |
+| `.cursor` | MCP servers and Cursor rules |
 
-```sh
-# recreate this project
-npx sv@1.12.1 create --template minimal --types ts --add vitest="usages:unit,component" playwright="demo:yes" tailwindcss="plugins:typography" enhanced-img --install yarn .
+Where new code belongs is documented in [`__docs/BASE.md`](__docs/BASE.md).
+
+## Docs index
+
+| Document | What it covers |
+|----------|----------------|
+| [`__docs/README.md`](__docs/README.md) | Catalog of every doc and how to add one |
+| [`__docs/BASE.md`](__docs/BASE.md) | Repo layout and where code belongs |
+| [`__docs/SITE.md`](__docs/SITE.md) | The SvelteKit application |
+
+## Getting started
+
+From the repo root, with Yarn:
+
+```bash
+yarn install
+yarn dev --open
 ```
 
-## Adding features
+## Commands
 
-Add features to your project with `sv add`:
+| Command | Purpose |
+|---------|---------|
+| `yarn dev` | Start the Vite development server |
+| `yarn build` | Create a production build |
+| `yarn preview` | Preview the production build |
+| `yarn check` | `svelte-kit sync` then `svelte-check` |
+| `yarn test:unit` | Vitest unit and component tests |
+| `yarn test:e2e` | Install Playwright browsers, then run e2e tests |
+| `yarn test` | Unit tests (`--run`) then e2e tests |
 
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+To deploy, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for the target environment. The project currently uses `@sveltejs/adapter-auto`.
