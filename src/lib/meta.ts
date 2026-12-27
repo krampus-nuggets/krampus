@@ -36,7 +36,7 @@ export function canonicalUrl(url: SiteUrl): string {
 export function absoluteUrl(url: SiteUrl, pathname: string): string {
 	const origin = httpOrigin(url);
 	if (origin) {
-		return new URL(pathname, origin).href;
+		return new URL(pathname, `${origin}${url.pathname}`).href;
 	}
 
 	return pathname;

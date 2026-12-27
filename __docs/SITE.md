@@ -10,7 +10,8 @@ End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is th
 |--------------|--------|-----------|-------------|
 | `shared` | Root layout | `src/routes/+layout.svelte` | Icons, SEO/social meta, locked `100dvh` shell, Tailwind via `layout.css` |
 | `sibling` | Home placeholder | `/` | Frame, wordmark, tests. [HOME.md](./HOME.md) |
-| `consumes` | Vite / SvelteKit | `vite.config.ts` | Dev server, build, adapter-auto, forced runes |
+| `consumes` | Vite / SvelteKit | `vite.config.ts` | Dev server, build, adapter-static, forced runes |
+| `consumes` | GitHub Pages | `.github/workflows/pages.yml` | Static host at `https://krampus-nuggets.github.io/krampus/` |
 | `consumes` | Three.js | `three` in `package.json` | Used only by the home wordmark; see [HOME.md](./HOME.md) |
 | `must-not-affect` | Future scrolling pages | `layout.css` overflow lock | `html, body` are `overflow: hidden` until the placeholder is replaced |
 
@@ -27,10 +28,12 @@ Repo layout is [BASE.md](./BASE.md).
 5. [Implementation Modules](#implementation-modules)
 6. [Routing](#routing)
 7. [Cross-Cutting Concerns](#cross-cutting-concerns)
-8. [Deployment](#deployment)
-9. [Extension Points](#extension-points)
-10. [Known Limitations and TODOs](#known-limitations-and-todos)
-11. [Glossary](#glossary)
+8. [Resource Bindings and Environment Variables](#resource-bindings-and-environment-variables)
+9. [Deployment](#deployment)
+10. [External Dependencies](#external-dependencies)
+11. [Extension Points](#extension-points)
+12. [Known Limitations and TODOs](#known-limitations-and-todos)
+13. [Glossary](#glossary)
 
 ---
 
@@ -46,6 +49,8 @@ Repo layout is [BASE.md](./BASE.md).
 | Three.js | system | Client-only extruded wordmark on `/` |
 | Vitest | system | Unit (`server`) and component (`client`) tests |
 | Playwright | system | E2e tests against `yarn build && yarn preview` on port 4173 |
+| GitHub Actions | system | Typecheck, test, static build, and Pages deploy |
+| GitHub Pages | system | Serves the prerendered `build/` tree |
 
 ### End-to-end narrative
 
@@ -57,7 +62,7 @@ A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which 
 |----------|----------------|
 | Root layout, `layout.css`, `app.html`, shared `#lib` assets | Wordmark geometry, spin, and fit math — [HOME.md](./HOME.md) |
 | Vite, Vitest, and Playwright config that run the app | Future portfolio sections (about, work, contact) — add Page docs when they exist |
-| Adapter-auto deploy surface | Inventing a monorepo or `packages/` tree — see [BASE.md](./BASE.md) |
+| GitHub Pages static deploy (`adapter-static`, `.github/workflows/pages.yml`) | Inventing a monorepo or `packages/` tree — see [BASE.md](./BASE.md) |
 
 ### Technology stack
 
@@ -69,11 +74,12 @@ A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which 
 | Styling | Tailwind CSS | `^4.3.5` plus `@tailwindcss/typography`; placeholder uses scoped CSS |
 | 3D | `three` | `^0.188.0`; types `@types/three` `^0.188.0` |
 | Images | `@sveltejs/enhanced-img` | `^1.0.1`; imported images use `<enhanced:img>` |
-| Types | TypeScript | `^6.0.3`, `strict` |
+| Types | TypeScript | `^6.0.3`, `strict`; `@types/node` for Vite and Playwright config |
 | Unit / component tests | Vitest | `^5.1.0`, `@vitest/browser-playwright`, `vitest-browser-svelte` |
 | E2e tests | Playwright | `^1.65.1` (`@playwright/test` and `playwright`) |
-| Deploy | `@sveltejs/adapter-auto` | `^8.0.1`; host not chosen |
-| Package manager | Yarn | scripts in `package.json` |
+| Deploy | `@sveltejs/adapter-static` | `^4.0.2`; GitHub Pages project site |
+| CI | GitHub Actions | `.github/workflows/pages.yml` |
+| Package manager | Yarn | `packageManager` `yarn@4.18.1` |
 
 ### Key constraints
 
@@ -147,9 +153,9 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 ### 3. Tests
 
-7. Vitest `server` runs `src/lib/meta.spec.ts` and `src/routes/wordmark/fit.spec.ts`.
+7. Vitest `server` runs `src/lib/meta.spec.ts`, `src/routes/+layout.spec.ts`, and `src/routes/wordmark/fit.spec.ts`.
 8. Vitest `client` renders `+layout.svelte`, `+page.svelte`, and `Wordmark.svelte`.
-9. Playwright e2e builds the app, previews on port 4173, asserts `/` at four viewports, and checks head tags plus `static/` icon URLs. Details in [HOME.md](./HOME.md).
+9. Playwright e2e builds the app with `ORIGIN=http://localhost:4173`, previews on port 4173, asserts `/` at four viewports, and checks head tags plus `static/` icon URLs. Details in [HOME.md](./HOME.md).
 
 ### 4. Result
 
@@ -163,6 +169,8 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 ```
 src/routes/
+  +layout.ts                             # prerender true, trailingSlash always
+  +layout.spec.ts                        # unit: prerender and trailingSlash
   +layout.svelte                         # root layout: icons, SEO meta, viewport shell
   +layout.svelte.spec.ts                 # component test
   layout.css                             # Tailwind + html/body lock
@@ -196,11 +204,12 @@ static/
   apple-touch-icon.png                   # 180x180 Apple touch icon
   web-app-manifest-192x192.png           # PWA / OG icon
   web-app-manifest-512x512.png           # PWA / og:image
-  site.webmanifest                       # name, start_url, any + maskable icons
-vite.config.ts                           # plugins, adapter-auto, runes, Vitest projects
-playwright.config.ts                     # webServer on 4173, *.e2e.{ts,js}
+  site.webmanifest                       # name, relative start_url, any + maskable icons
+vite.config.ts                           # plugins, adapter-static, BASE_PATH/ORIGIN, runes, Vitest
+playwright.config.ts                     # webServer on 4173 with ORIGIN, *.e2e.{ts,js}
 package.json                             # Yarn scripts, #lib imports, three
 tsconfig.json                            # extends $app/tsconfig, strict
+.github/workflows/pages.yml              # check, test, e2e, build, Pages deploy
 ```
 
 ### Modified Existing Files
@@ -215,6 +224,7 @@ Bootstrap welcome, `DemoLinks`, `/demo/playwright`, and `src/lib/vitest-examples
 | [HOME.md](./HOME.md) | Placeholder `/` page and Three.js wordmark |
 | `.cursor/rules/test.mdc` | Required test layers and file names |
 | `.cursor/mcp.json` | MCP servers (open-pencil) |
+| `.github/workflows/pages.yml` | CI gate and GitHub Pages deploy |
 
 ---
 
@@ -222,19 +232,23 @@ Bootstrap welcome, `DemoLinks`, `/demo/playwright`, and `src/lib/vitest-examples
 
 Home page modules (`Wordmark`, `createWordmark`, `fit.ts`) are documented in [HOME.md](./HOME.md).
 
+### Root layout options (`src/routes/+layout.ts`)
+
+Exports `prerender = true` and `trailingSlash = 'always'` for the whole tree. GitHub Pages serves `about/index.html` for `/about/`, not `about.html`. Covered by `src/routes/+layout.spec.ts`.
+
 ### Root layout (`src/routes/+layout.svelte`)
 
 1. Import `layout.css`, `asset` from `$app/paths`, `page` from `$app/state`, `#lib/meta.js`, `LayoutProps`
 2. `let { children }: LayoutProps = $props()`
-3. `$derived` `canonicalUrl(page.url)`, `absoluteUrl(page.url, OG_IMAGE_PATH)`, and `JSON.stringify(websiteJsonLd(page.url))`
+3. `$derived` `canonicalUrl(page.url)`, `absoluteUrl(page.url, asset('web-app-manifest-512x512.png'))`, and `JSON.stringify(websiteJsonLd(page.url))`
 4. `<svelte:head>`: description, theme-color, color-scheme, apple-mobile-web-app-title; PNG / SVG / ICO / apple-touch / manifest links via `asset()`; canonical; Open Graph; Twitter `summary`; JSON-LD via `<svelte:element this={'script'} type="application/ld+json">`
 5. `[data-shell]` wrapping `{@render children()}`
 
-`asset()` takes unhashed `static/` filenames without a leading slash (`favicon.svg`, not `/favicon.svg`) because SvelteKit’s `AssetPath` type is that union.
+`asset()` takes unhashed `static/` filenames without a leading slash (`favicon.svg`, not `/favicon.svg`) because SvelteKit’s `AssetPath` type is that union. Using it for `og:image` keeps the GitHub Pages `/krampus` base in the absolute social URL.
 
 ### Site identity (`src/lib/meta.ts`)
 
-Imported as `#lib/meta.js`. Constants: `SITE_NAME` (`Krampus`), `SITE_TITLE` (`krampus.`), `SITE_DESCRIPTION` (`Personal developer portfolio.`), `THEME_COLOR` (`#000000`). Helpers: `canonicalUrl()`, `absoluteUrl()`, `websiteJsonLd()`. `canonicalUrl()` and `absoluteUrl()` emit origin-absolute URLs only for `http:` / `https:` `SiteUrl`s (SvelteKit’s client placeholder URL is `a:`). Isolated layout component tests therefore see pathname fallbacks (`/` and `/web-app-manifest-512x512.png`); e2e against preview sees real origins.
+Imported as `#lib/meta.js`. Constants: `SITE_NAME` (`Krampus`), `SITE_TITLE` (`krampus.`), `SITE_DESCRIPTION` (`You. In the bag.`), `THEME_COLOR` (`#000000`). Helpers: `canonicalUrl()`, `absoluteUrl()`, `websiteJsonLd()`. `canonicalUrl()` and `absoluteUrl()` emit origin-absolute URLs only for `http:` / `https:` `SiteUrl`s (SvelteKit’s client placeholder URL is `a:`). `absoluteUrl()` resolves the second argument against origin + pathname so a relative `asset()` result keeps the Pages base. Isolated layout component tests therefore see pathname fallbacks; e2e against preview (with `ORIGIN=http://localhost:4173`) sees real origins.
 
 ### `#lib` barrel (`src/lib/index.ts`)
 
@@ -277,8 +291,8 @@ File: `src/routes/+layout.svelte` and `src/routes/layout.css`
 
 1. `layout.css` imports Tailwind and registers `@tailwindcss/typography`. It also sets `html, body` to `100dvh`, `overflow: hidden`, `overscroll-behavior: none`, and a black background so the placeholder cannot scroll.
 2. `[data-shell]` repeats the `100dvh` / overflow lock so the `display: contents` wrapper in `app.html` still fills the viewport.
-3. The layout owns site-wide head tags. Icon hrefs use `asset()` against `static/` (`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest`). Copy and URL helpers come from `#lib/meta.js`. Canonical and `og:url` are origin + pathname (no query). `og:image` is an absolute URL to `/web-app-manifest-512x512.png`. Twitter card is `summary`. JSON-LD is a `WebSite` node (`name`, `url`, `description`).
-4. `static/site.webmanifest` sets `name` / `short_name` `Krampus`, `start_url` `/`, `theme_color` / `background_color` `#000000`, and 192/512 icons with both `any` and `maskable` purposes.
+3. The layout owns site-wide head tags. Icon hrefs use `asset()` against `static/` (`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest`). Copy and URL helpers come from `#lib/meta.js`. Canonical and `og:url` are origin + pathname (no query). `og:image` / Twitter image are `absoluteUrl(page.url, asset('web-app-manifest-512x512.png'))`. Twitter card is `summary`. JSON-LD is a `WebSite` node (`name`, `url`, `description`).
+4. `static/site.webmanifest` sets `name` / `short_name` `Krampus`, `start_url` `./`, `theme_color` / `background_color` `#000000`, and 192/512 icons with relative `src` filenames and both `any` and `maskable` purposes. Relative paths keep the manifest valid under `/krampus`.
 5. `/` still sets `<title>` from `SITE_TITLE` so the tab title matches the wordmark. See [HOME.md](./HOME.md).
 6. `viewport-fit=cover` in `src/app.html` lets the home frame pad with `env(safe-area-inset-*)`.
 
@@ -286,20 +300,67 @@ Re-enable scrolling: change `layout.css` and `[data-shell]` when the first scrol
 
 ---
 
+## Resource Bindings and Environment Variables
+
+Build-time only. Not `$env` modules. Read in `vite.config.ts` as `process.env.BASE_PATH` and `process.env.ORIGIN`.
+
+| Type | Variable | Source |
+|------|----------|--------|
+| `private` | `BASE_PATH` | Pages **Build** job: `actions/configure-pages` `base_path` (`/krampus`). Empty during `vite dev` and local / e2e builds |
+| `private` | `ORIGIN` | Pages **Build** job: `actions/configure-pages` `origin` (`https://krampus-nuggets.github.io`). Playwright webServer sets `http://localhost:4173` so prerendered canonical tags match the preview origin |
+
+Unset `ORIGIN` leaves SvelteKit’s prerender origin (`http://sveltekit-prerender`). Check / test / e2e CI jobs do not set `BASE_PATH`, so those suites still hit `/`.
+
+---
+
 ## Deployment
 
-Adapter: `@sveltejs/adapter-auto`
-Host: not chosen
-Defined in: `vite.config.ts` (`sveltekit({ adapter: adapter() })`)
+Adapter: `@sveltejs/adapter-static`
+Host: GitHub Pages (`https://krampus-nuggets.github.io/krampus/`)
+Defined in: `vite.config.ts` (`adapter({ fallback: '404.html' })`, `paths.base` / `paths.origin`) and `.github/workflows/pages.yml`
 
 | Surface | How it is produced | Notes |
 |---------|--------------------|-------|
-| Development | `yarn dev` | Vite dev server |
-| Production build | `yarn build` | Adapter-auto picks a supported platform at build time |
+| Development | `yarn dev` | `paths.base` is empty (`vite dev`) |
+| Production build | `yarn build` | Writes `build/`. Local / e2e omit `BASE_PATH` |
+| GitHub Pages build | workflow **Build** job | `BASE_PATH` and `ORIGIN` from `actions/configure-pages@v6` |
 | Preview | `yarn preview` | Local production preview |
-| E2e | `yarn test:e2e` | `playwright.config.ts` runs `yarn build && yarn preview` on port 4173 |
+| E2e | `yarn test:e2e` | `playwright.config.ts` runs `yarn build && yarn preview` on port 4173 with `ORIGIN=http://localhost:4173` |
 
-A production host may require swapping `adapter-auto` for a platform adapter. Until then, deploy behaviour is whatever adapter-auto detects.
+Workflow file: `.github/workflows/pages.yml`.
+
+Triggers: `pull_request` targeting `main`, and `push` to `main`. A `gate` job runs only for a same-repo PR whose head is `dev`, or a push to `main`. Fork PRs and other branches are skipped.
+
+```
+gate
+  |
+  |-- check   yarn check
+  |-- test    yarn test:unit --run (Playwright Chromium for Vitest browser)
+  |-- e2e     yarn playwright test
+  |
+  v
+build     yarn build with BASE_PATH + ORIGIN; upload-pages-artifact
+  |
+  v
+deploy    actions/deploy-pages@v5, only on push to main
+```
+
+`check`, `test`, and `e2e` run in parallel after `gate`. `build` needs all three. `deploy` needs `build` and `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`. Workflow permissions are `contents: read`; `build` also has `pages: write` to upload the artifact; `deploy` has `pages: write` and `id-token: write`.
+
+---
+
+## External Dependencies
+
+### GitHub Pages (github.com)
+
+Repo: `krampus-nuggets/krampus`. Project site URL: `https://krampus-nuggets.github.io/krampus/`.
+
+- Settings → Pages → Source: GitHub Actions
+- Environment `github-pages`: first deploy may need a repo admin to approve the environment
+- Protect `main` so it only receives the `dev` PR (the workflow skips every other PR, but branch rules are what stop a direct push)
+- Required status checks on `main`: `check`, `test`, `e2e`, `build`. Do not require `deploy`; that job is skipped on PRs
+
+Without Pages source set to GitHub Actions, `deploy-pages` has nothing to publish to.
 
 ---
 
@@ -315,6 +376,8 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 | `#lib` | `#lib`, `#lib/*` | `package.json` `imports` |
 | test suffix | `*.spec.ts` / `*.svelte.spec.ts` / `*.e2e.ts` | `vite.config.ts`, `playwright.config.ts`, `.cursor/rules/test.mdc` |
 | runes | forced on project files | `vite.config.ts` `compilerOptions.runes` |
+| prerender | `true` | `src/routes/+layout.ts` |
+| trailingSlash | `always` | `src/routes/+layout.ts` |
 
 ### Recipe: Add a page
 
@@ -362,17 +425,13 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 `html, body` and `[data-shell]` are overflow-locked for the placeholder. A later scrolling page must change that CSS first.
 
-### Adapter not pinned
-
-`adapter-auto` defers the host decision. A real deploy will need an explicit adapter and a Deployment update here.
-
 ### Raster-in-SVG favicon
 
 `static/favicon.svg` is a ~494KB raster embedded in SVG. Modern browsers prefer the SVG `<link rel="icon">` and will download it. A true vector replacement is out of scope until a source SVG exists.
 
-### No production origin
+### Prerender origin is env-dependent
 
-Canonical, `og:url`, and `og:image` use the request origin from `page.url`. There is no hardcoded production host. Isolated component tests see SvelteKit’s `a:` placeholder URL and fall back to pathnames.
+Canonical, `og:url`, and `og:image` are baked at `yarn build` from `page.url`. The Pages **Build** job sets `ORIGIN` so those tags use `https://krampus-nuggets.github.io`. E2e sets `ORIGIN=http://localhost:4173`. A local `yarn build` without `ORIGIN` prerenders `http://sveltekit-prerender`. Isolated component tests see SvelteKit’s `a:` placeholder URL and fall back to pathnames.
 
 ### Square Open Graph image
 
@@ -389,10 +448,11 @@ There are no about, work, or contact routes. Add Page documents when those route
 | Term | Definition |
 |------|------------|
 | **`#lib`** | Import alias mapped in `package.json` to `src/lib` |
-| **adapter-auto** | SvelteKit adapter that selects a supported deploy target at build time |
+| **adapter-static** | SvelteKit adapter that prerenders the site to `build/` for static hosts |
+| **`BASE_PATH`** | Build-time `paths.base`; `/krampus` on GitHub Pages, empty in `vite dev` and local / e2e builds |
 | **component test** | Vitest browser test matching `*.svelte.{test,spec}.{js,ts}` |
 | **e2e test** | Playwright test matching `*.e2e.{ts,js}` |
 | **placeholder** | Temporary `/` UI documented in [HOME.md](./HOME.md) |
 | **runes** | Svelte 5 reactivity API; forced on for project files in `vite.config.ts` |
-| **`site.webmanifest`** | Web app manifest at `/site.webmanifest` (name, icons, theme color, `standalone`) |
+| **`site.webmanifest`** | Web app manifest at `/site.webmanifest` (name, relative icons, `start_url` `./`, `standalone`) |
 | **unit test** | Vitest node test matching `*.{test,spec}.{js,ts}` excluding Svelte specs |

@@ -3,6 +3,7 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"packageManager": "yarn@4.18.1",
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
@@ -20,12 +21,13 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.65.1",
-		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/enhanced-img": "^1.0.1",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26.6.12",
 		"@types/three": "^0.188.0",
 		"@vitest/browser-playwright": "^5.1.0",
 		"playwright": "^1.65.1",

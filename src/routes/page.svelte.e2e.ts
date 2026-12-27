@@ -147,11 +147,13 @@ test('serves favicon assets and site metadata on /', async ({ page, request }) =
 	const body = await manifest.json();
 	expect(body.name).toBe(SITE_NAME);
 	expect(body.description).toBe(SITE_DESCRIPTION);
-	expect(body.start_url).toBe('/');
+	expect(body.start_url).toBe('./');
 	expect(body.icons).toEqual(
 		expect.arrayContaining([
-			expect.objectContaining({ purpose: 'any' }),
-			expect.objectContaining({ purpose: 'maskable' })
+			expect.objectContaining({ src: 'web-app-manifest-192x192.png', purpose: 'any' }),
+			expect.objectContaining({ src: 'web-app-manifest-192x192.png', purpose: 'maskable' }),
+			expect.objectContaining({ src: 'web-app-manifest-512x512.png', purpose: 'any' }),
+			expect.objectContaining({ src: 'web-app-manifest-512x512.png', purpose: 'maskable' })
 		])
 	);
 

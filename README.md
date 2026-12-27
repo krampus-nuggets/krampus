@@ -25,6 +25,7 @@ krampus
 │  ├─ routes/          # pages and layouts
 │  └─ lib/             # shared modules and components (#lib)
 ├─ __docs/             # project documentation
+├─ .github/            # GitHub Actions (Pages CI and deploy)
 └─ .cursor/            # MCP config and project rules
 ```
 
@@ -33,6 +34,7 @@ krampus
 | `src/routes` | SvelteKit pages and layouts |
 | `src/lib` | Shared UI and modules, imported as `#lib` |
 | `__docs` | End-to-end documentation |
+| `.github` | GitHub Actions for Pages CI and deploy |
 | `.cursor` | MCP servers and Cursor rules |
 
 Where new code belongs is documented in [`__docs/BASE.md`](__docs/BASE.md).
@@ -67,4 +69,4 @@ yarn dev --open
 | `yarn test:e2e` | Install Playwright browsers, then run e2e tests |
 | `yarn test` | Unit tests (`--run`) then e2e tests |
 
-To deploy, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for the target environment. The project currently uses `@sveltejs/adapter-auto`.
+The site is a static GitHub Pages project at `https://krampus-nuggets.github.io/krampus/`. CI in `.github/workflows/pages.yml` runs typecheck, unit/component tests, and Playwright in parallel on same-repo PRs from `dev` into `main`, then builds. Merge to `main` publishes the Pages artifact. See [`__docs/SITE.md`](__docs/SITE.md) (Deployment).

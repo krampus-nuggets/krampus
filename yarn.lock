@@ -526,12 +526,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sveltejs/adapter-auto@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "@sveltejs/adapter-auto@npm:8.0.1"
+"@sveltejs/adapter-static@npm:^4.0.2":
+  version: 4.0.2
+  resolution: "@sveltejs/adapter-static@npm:4.0.2"
   peerDependencies:
     "@sveltejs/kit": ^3.0.0-next.0
-  checksum: 10c0/288a717e63dea21ee72cb8c2863b6f86df5ae12b5b115ea72b95c17bc4fc8d99f382154a7173690aacb07df16aeb69a0dcf47e45aa0283b47446c96da9435201
+  checksum: 10c0/a4eba4549891847e2e4caddfeee24adc76c7c2d4bdb161854c1625f9aa2f417e4d00a65563e17e5e74606b257d746095847a5dec2a9f0242c02f93a1288b33ac
   languageName: node
   linkType: hard
 
@@ -829,6 +829,15 @@ __metadata:
   version: 1.0.11
   resolution: "@types/estree@npm:1.0.11"
   checksum: 10c0/1a3f48546509f10e6359eeabaf35e8f033aa0e170e1812348a6e819e8e3d0697b5121efba7fc4b4061ba1da98b74792ce225d52d0f22ed276eea5fdb2c6c71e3
+  languageName: node
+  linkType: hard
+
+"@types/node@npm:^26.6.12":
+  version: 26.6.12
+  resolution: "@types/node@npm:26.6.12"
+  dependencies:
+    undici-types: "npm:~8.9.0"
+  checksum: 10c0/b14bf7f9c70115e5fb5d908e59546ec1573a3f04b3df49d49f35e1f439871361e52f585c7e4cb1c4d49e4246aa06f6909bce2570b63803eee13ccfa555786d31
   languageName: node
   linkType: hard
 
@@ -1213,12 +1222,13 @@ __metadata:
   resolution: "krampus@workspace:."
   dependencies:
     "@playwright/test": "npm:^1.65.1"
-    "@sveltejs/adapter-auto": "npm:^8.0.1"
+    "@sveltejs/adapter-static": "npm:^4.0.2"
     "@sveltejs/enhanced-img": "npm:^1.0.1"
     "@sveltejs/kit": "npm:^3.2.0"
     "@sveltejs/vite-plugin-svelte": "npm:^7.3.1"
     "@tailwindcss/typography": "npm:^0.5.20"
     "@tailwindcss/vite": "npm:^4.3.5"
+    "@types/node": "npm:^26.6.12"
     "@types/three": "npm:^0.188.0"
     "@vitest/browser-playwright": "npm:^5.1.0"
     playwright: "npm:^1.65.1"
@@ -1861,6 +1871,13 @@ __metadata:
     tsc: bin/tsc
     tsserver: bin/tsserver
   checksum: 10c0/2f25c74e65663c248fa1ade2b8459d9ce5372ff9dad07067310f132966ebec1d93f6c42f0baf77a6b6a7a91460463f708e6887013aaade22111037457c6b25df
+  languageName: node
+  linkType: hard
+
+"undici-types@npm:~8.9.0":
+  version: 8.9.0
+  resolution: "undici-types@npm:8.9.0"
+  checksum: 10c0/51c712c20c087368f62c6fc0f2bc49fa76bfe5dec28ff01584bb677ff29b0622569783c02d43e151143808c48c0503f804093bd2c491b10f2a830138034cb451
   languageName: node
   linkType: hard
 

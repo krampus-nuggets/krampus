@@ -21,7 +21,7 @@ describe('site identity', () => {
 	it('exports the public name, title, description, and theme color', () => {
 		expect(SITE_NAME).toBe('Krampus');
 		expect(SITE_TITLE).toBe('krampus.');
-		expect(SITE_DESCRIPTION).toBe('Personal developer portfolio.');
+		expect(SITE_DESCRIPTION).toBe('You. In the bag.');
 		expect(THEME_COLOR).toBe('#000000');
 	});
 
@@ -54,6 +54,12 @@ describe('absoluteUrl', () => {
 		expect(absoluteUrl(pageUrl, OG_IMAGE_PATH)).toBe(
 			'https://example.test/web-app-manifest-512x512.png'
 		);
+	});
+
+	it('resolves a relative path against origin and pathname', () => {
+		expect(
+			absoluteUrl(new URL('https://example.test/krampus/'), './web-app-manifest-512x512.png')
+		).toBe('https://example.test/krampus/web-app-manifest-512x512.png');
 	});
 
 	it('returns the pathname when the origin is not http(s)', () => {

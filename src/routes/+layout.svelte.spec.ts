@@ -5,7 +5,6 @@ import { render } from 'vitest-browser-svelte';
 import {
 	COLOR_SCHEME,
 	OG_IMAGE_ALT,
-	OG_IMAGE_PATH,
 	OG_LOCALE,
 	OG_TYPE,
 	SITE_DESCRIPTION,
@@ -45,7 +44,6 @@ describe('+layout.svelte', () => {
 
 		const canonical = attr('link[rel="canonical"]', 'href');
 		expect(canonical).toBe('/');
-		const imageUrl = OG_IMAGE_PATH;
 
 		expect(attr('meta[property="og:type"]', 'content')).toBe(OG_TYPE);
 		expect(attr('meta[property="og:locale"]', 'content')).toBe(OG_LOCALE);
@@ -53,13 +51,13 @@ describe('+layout.svelte', () => {
 		expect(attr('meta[property="og:title"]', 'content')).toBe(SITE_TITLE);
 		expect(attr('meta[property="og:description"]', 'content')).toBe(SITE_DESCRIPTION);
 		expect(attr('meta[property="og:url"]', 'content')).toBe(canonical);
-		expect(attr('meta[property="og:image"]', 'content')).toBe(imageUrl);
+		expect(attr('meta[property="og:image"]', 'content')).toContain('web-app-manifest-512x512.png');
 		expect(attr('meta[property="og:image:alt"]', 'content')).toBe(OG_IMAGE_ALT);
 
 		expect(attr('meta[name="twitter:card"]', 'content')).toBe(TWITTER_CARD);
 		expect(attr('meta[name="twitter:title"]', 'content')).toBe(SITE_TITLE);
 		expect(attr('meta[name="twitter:description"]', 'content')).toBe(SITE_DESCRIPTION);
-		expect(attr('meta[name="twitter:image"]', 'content')).toBe(imageUrl);
+		expect(attr('meta[name="twitter:image"]', 'content')).toContain('web-app-manifest-512x512.png');
 
 		const jsonLd = document.querySelector('script[type="application/ld+json"]');
 		expect(jsonLd).not.toBeNull();

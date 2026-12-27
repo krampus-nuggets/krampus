@@ -5,7 +5,6 @@
 	import {
 		COLOR_SCHEME,
 		OG_IMAGE_ALT,
-		OG_IMAGE_PATH,
 		OG_LOCALE,
 		OG_TYPE,
 		SITE_DESCRIPTION,
@@ -22,7 +21,7 @@
 	let { children }: LayoutProps = $props();
 
 	let canonical = $derived(canonicalUrl(page.url));
-	let imageUrl = $derived(absoluteUrl(page.url, OG_IMAGE_PATH));
+	let imageUrl = $derived(absoluteUrl(page.url, asset('web-app-manifest-512x512.png')));
 	let jsonLd = $derived(JSON.stringify(websiteJsonLd(page.url)));
 </script>
 
