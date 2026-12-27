@@ -1,0 +1,26 @@
+---
+description: How to author __docs files
+alwaysApply: true
+---
+
+# Documentation
+
+Copy `__docs/__TEMPLATE.md` to `__docs/{NAME}.md`. Fill every required section. Delete unused optional H2s. Rebuild the Table of Contents last. Add a catalog row in `__docs/README.md`.
+
+## Kinds
+
+- Application — the SvelteKit site (`src/`)
+- Page — a route/section (`src/routes/...`)
+- Component — reusable UI in `src/lib`
+- Library — shared non-UI modules in `src/lib`
+- Integration — external API/service the site consumes
+
+`Project` is reserved for `__docs/BASE.md`. `__docs/SITE.md` is the Application doc.
+
+## Rules
+
+- Cite real `src/` and config paths and function names.
+- Link `__docs/BASE.md` for repo layout. Link sibling docs instead of duplicating.
+- Never cite `temp/`.
+- Do not invent a monorepo, SST, or `packages/` layout.
+- Docs carry the explanations that must not appear as source comments.

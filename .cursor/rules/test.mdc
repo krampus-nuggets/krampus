@@ -1,0 +1,18 @@
+---
+description: Required unit, component, and e2e test coverage
+alwaysApply: true
+---
+
+# Tests
+
+Feature work is not done until the change is covered at every layer that applies. Colocate tests with source. Match these names.
+
+## Layers
+
+- **Unit** — non-UI modules: `*.spec.ts` next to the module. Vitest `server` project (`src/**/*.{test,spec}.{js,ts}`, excluding `*.svelte.{test,spec}.*`).
+- **Component** — every `.svelte` file: `*.svelte.spec.ts` next to the component. Vitest `client` project (`src/**/*.svelte.{test,spec}.{js,ts}`).
+- **E2E** — every user-facing route: `*.e2e.ts` next to the page. Playwright (`testMatch: '**/*.e2e.{ts,js}'`).
+
+A new page typically needs all three: lib helpers (unit), UI pieces (component), the route (e2e).
+
+Do not add code without the matching tests. Do not skip a layer because the change is small. Run `yarn test:unit` and `yarn test:e2e` (or `yarn test`) before considering the work complete.

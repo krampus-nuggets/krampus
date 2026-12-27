@@ -1,0 +1,45 @@
+# Dependencies
+install-state.gz
+node_modules
+.open-next
+.next
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Playwright
+test-results
+
+# Local Scratch
+temp/
+
+# Sensitive
+credentials
+.local/
+
+# IDE
+.cursorignore
+.idea

@@ -1,0 +1,106 @@
+# Krampus Project
+
+Repo layout and where code belongs for Krampus, a single SvelteKit developer portfolio. The application itself is documented in [`SITE.md`](./SITE.md).
+
+Krampus is one TypeScript app, not a monorepo. The package manager is Yarn. Svelte 5 runes are forced for project files in [`vite.config.ts`](../vite.config.ts).
+
+## Layout
+
+```txt
+krampus
+├─ src/
+│  ├─ app.html              # HTML shell
+│  ├─ app.d.ts              # App namespace types
+│  ├─ lib/
+│  │  ├─ index.ts           # #lib barrel
+│  │  └─ assets/            # static assets imported from code
+│  └─ routes/
+│     ├─ +layout.svelte     # root layout
+│     ├─ layout.css         # Tailwind entry
+│     └─ +page.svelte       # home
+├─ __docs/                  # project documentation
+├─ .cursor/
+│  ├─ mcp.json              # MCP servers
+│  └─ rules/                # Cursor rules
+├─ package.json
+├─ vite.config.ts           # Vite, SvelteKit adapter, Vitest projects
+├─ playwright.config.ts     # Playwright e2e
+├─ tsconfig.json
+├─ README.md
+└─ AGENTS.md
+```
+
+| Path | Role |
+|------|------|
+| `src/routes` | Pages, layouts, and route-local components. File-based routing. |
+| `src/lib` | Shared UI and modules. Imported as `#lib` / `#lib/*` (see `package.json` `imports`). SvelteKit `$lib` also exists; prefer `#lib`. |
+| `src/app.html` | Document shell. `%sveltekit.head%` and `%sveltekit.body%`. |
+| `src/app.d.ts` | `App` namespace (`Error`, `Locals`, `PageData`, `PageState`, `Platform`). |
+| `__docs` | End-to-end documentation. Catalog: [`README.md`](./README.md). Template: [`__TEMPLATE.md`](./__TEMPLATE.md). |
+| `.cursor/mcp.json` | MCP servers for this project. |
+| `.cursor/rules` | Project rules (`base.mdc`, `docs.mdc`, `test.mdc`). |
+| `README.md` | Overview and getting started only. |
+| `AGENTS.md` | Agent notes. Points here and at [`SITE.md`](./SITE.md). |
+
+`temp/` is gitignored local scratch. It is not part of the project. Do not document, cite, or commit it.
+
+## Where code belongs
+
+| Kind of change | Put it here |
+|----------------|-------------|
+| Page or layout | `src/routes/.../+page.svelte` / `+layout.svelte` |
+| Route-local UI used by one page | Next to that route, not in `src/lib` |
+| Shared component or module | `src/lib/...`, exported through `#lib` when it is a public entry |
+| SvelteKit server load / form action / API | `+page.server.ts`, `+layout.server.ts`, or `+server.ts` next to the route |
+| App-wide types | `src/app.d.ts` |
+| Documentation | `__docs/{NAME}.md` from [`__TEMPLATE.md`](./__TEMPLATE.md), plus a catalog row in [`README.md`](./README.md) |
+| Cursor rule | `.cursor/rules/{name}.mdc` |
+| Unit test | `*.spec.ts` next to the module |
+| Component test | `*.svelte.spec.ts` next to the `.svelte` file |
+| E2e test | `*.e2e.ts` next to the page |
+
+Do not invent a `packages/` or `infra/` tree. This is one app.
+
+`__docs` is the single source of truth. Do not explain design or behavior in source comments.
+
+## Tests
+
+Tests sit next to the files they cover. Config lives in [`vite.config.ts`](../vite.config.ts) (Vitest projects `server` and `client`) and [`playwright.config.ts`](../playwright.config.ts).
+
+| Layer | File name | Runner | Include |
+|-------|-----------|--------|---------|
+| Unit | `*.spec.ts` (or `*.test.ts`) | Vitest `server` | `src/**/*.{test,spec}.{js,ts}`, excluding `*.svelte.{test,spec}.*` |
+| Component | `*.svelte.spec.ts` | Vitest `client` (browser Playwright) | `src/**/*.svelte.{test,spec}.{js,ts}` |
+| E2e | `*.e2e.ts` | Playwright | `**/*.e2e.{ts,js}` |
+
+A new page typically needs all three layers. See `.cursor/rules/test.mdc`.
+
+## Config
+
+| File | Role |
+|------|------|
+| [`vite.config.ts`](../vite.config.ts) | `enhancedImages`, Tailwind, `sveltekit` with `adapter-auto` and runes forced for non-`node_modules` files, Vitest `client` / `server` projects |
+| [`tsconfig.json`](../tsconfig.json) | Extends `$app/tsconfig`, `strict: true` |
+| [`playwright.config.ts`](../playwright.config.ts) | Builds and previews on port 4173, matches `*.e2e.{ts,js}` |
+| [`package.json`](../package.json) | Yarn scripts, `#lib` import map |
+
+## Informative surfaces
+
+| Surface | Purpose |
+|---------|---------|
+| `__docs` | Source of truth for architecture, behavior, and how to extend the project |
+| `.cursor` | MCP tools and rules agents must follow |
+| `README.md` | Baseline overview and commands |
+| `AGENTS.md` | Short agent entry point into the docs and rules |
+
+## Commands
+
+| Command | Purpose |
+|---------|---------|
+| `yarn dev` | Vite development server |
+| `yarn build` | Production build |
+| `yarn preview` | Preview the production build |
+| `yarn check` | `svelte-kit sync` then `svelte-check` |
+| `yarn test:unit` | Vitest unit and component tests |
+| `yarn test:e2e` | Playwright e2e |
+| `yarn test` | Unit (`--run`) then e2e |

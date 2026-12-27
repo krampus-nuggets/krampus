@@ -1,0 +1,27 @@
+---
+description: Core Krampus project conventions
+alwaysApply: true
+---
+
+# Krampus
+
+Krampus is a SvelteKit developer portfolio. Do not add website features unless asked.
+
+## Surfaces
+
+- `__docs/` — source of truth for all project information. Layout: `__docs/BASE.md`. Site: `__docs/SITE.md`. New docs: `__docs/__TEMPLATE.md`.
+- `.cursor/` — MCP at `.cursor/mcp.json`; rules in `.cursor/rules/`.
+- `README.md` — overview and getting started only.
+- `AGENTS.md` — agent notes.
+
+## Source comments
+
+Do not add comments in `src/`, tests, or config when developing. Names, types, and `__docs` explain the code. Put intent, architecture, and how-to in the matching `__docs` file.
+
+## temp/
+
+`temp/` is gitignored local scratch. Never cite, document, commit, or treat it as implementation reference.
+
+## Tests
+
+Follow `.cursor/rules/test.mdc`. Do not restate file-name rules here.
