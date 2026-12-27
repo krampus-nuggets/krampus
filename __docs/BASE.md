@@ -13,11 +13,12 @@ krampus
 │  ├─ app.d.ts              # App namespace types
 │  ├─ lib/
 │  │  ├─ index.ts           # #lib barrel
-│  │  └─ assets/            # static assets imported from code
+│  │  └─ assets/            # favicon, vendored typeface
 │  └─ routes/
 │     ├─ +layout.svelte     # root layout
-│     ├─ layout.css         # Tailwind entry
-│     └─ +page.svelte       # home
+│     ├─ layout.css         # Tailwind entry + viewport lock
+│     ├─ +page.svelte       # home
+│     └─ wordmark/          # route-local 3D wordmark (placeholder)
 ├─ __docs/                  # project documentation
 ├─ .cursor/
 │  ├─ mcp.json              # MCP servers
