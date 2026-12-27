@@ -28,8 +28,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: yarn
-      - run: corepack enable
+      - run: corepack enable && corepack prepare yarn@4.18.1 --activate
+      - id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
       - run: yarn install --immutable
       - run: yarn check
 
@@ -41,8 +48,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: yarn
-      - run: corepack enable
+      - run: corepack enable && corepack prepare yarn@4.18.1 --activate
+      - id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
       - run: yarn install --immutable
       - run: yarn playwright install --with-deps chromium
       - run: yarn test:unit --run
@@ -55,8 +69,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: yarn
-      - run: corepack enable
+      - run: corepack enable && corepack prepare yarn@4.18.1 --activate
+      - id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
       - run: yarn install --immutable
       - run: yarn playwright install --with-deps
       - run: yarn playwright test
@@ -72,8 +93,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: yarn
-      - run: corepack enable
+      - run: corepack enable && corepack prepare yarn@4.18.1 --activate
+      - id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
       - run: yarn install --immutable
       - id: pages
         uses: actions/configure-pages@v6

@@ -347,6 +347,8 @@ deploy    actions/deploy-pages@v5, only on push to main
 
 `check`, `test`, and `e2e` run in parallel after `gate`. `build` needs all three. `deploy` needs `build` and `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`. Workflow permissions are `contents: read`; `build` also has `pages: write` to upload the artifact; `deploy` has `pages: write` and `id-token: write`.
 
+GitHub-hosted runners ship Yarn 1 at `/usr/local/bin/yarn`. `actions/setup-node` `cache: yarn` runs that binary before Corepack can switch the job to Yarn 4 (`packageManager` in `package.json`), so the workflow installs Node first, then `corepack enable && corepack prepare yarn@4.18.1 --activate`, then caches `yarn config get cacheFolder` with `actions/cache@v4`.
+
 ---
 
 ## External Dependencies
