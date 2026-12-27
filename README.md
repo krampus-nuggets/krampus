@@ -8,7 +8,7 @@
         <img
             alt="krampus-header"
             width="250px"
-            src="https://res.cloudinary.com/wemakeart/image/upload/v1798402285/github-projects/krampus/rubberhose-krampus-simple-1024x1024_drgejq.png"
+            src="https://res.cloudinary.com/wemakeart/image/upload/v1798402845/github-projects/krampus/uga-buga-krampus-1024x1024_brwdkx.png"
         >
     </a>
 </p>
