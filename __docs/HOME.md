@@ -1,6 +1,6 @@
 # Home Page
 
-The `/` page is a full-viewport placeholder: a black inset frame with a 3px white border, a pixelated black ocean with white crests and gray foam, and a lightweight Three.js extruded “krampus.” wordmark that spins on the Y axis in front of it until the real portfolio design lands. The ocean is a proof of concept.
+The `/` page is a full-viewport placeholder: a black inset frame with a 3px white border, a pixelated black ocean with white crests and gray foam, and a lightweight Three.js extruded “krampus.” wordmark that spins on the Y axis in front of it until the real portfolio design lands. The ocean is now the designed global desktop ([DESIGN.md](./DESIGN.md)); this page still uses it only behind the placeholder wordmark.
 
 End-to-end documentation for the home route at `src/routes/+page.svelte`.
 
@@ -60,7 +60,7 @@ A visitor hits `/`. The root layout paints a black, non-scrolling shell. The pag
 | In scope | Out of scope |
 |----------|----------------|
 | `/` frame, Wordmark, fit/scene helpers, colocated tests | Future about / work / contact pages |
-| Ocean background as a proof of concept | Using the ocean on the designed Home — needs the design process in [DESIGN.md](./DESIGN.md) |
+| Ocean background (designed desktop, still only on this placeholder) | Lifting ocean into the layout for Home and 404 — later implementation of [DESIGN.md](./DESIGN.md) |
 | Lightweight filled-face + wireframe extrusion (no lights, shadows, or postprocessing) | Troika, custom typefaces, or a real brand lockup |
 | Viewport lock and safe-area inset as they apply to this placeholder | Hosting adapter choice — see [SITE.md](./SITE.md) |
 
@@ -362,7 +362,7 @@ This page is meant to be deleted or replaced when the portfolio design exists. D
 ### Recipe: Replace the placeholder
 
 1. Implement the Home artboards in [DESIGN.md](./DESIGN.md) (`design/krampus-design.fig`). Do not invent a layout that is not on the fig.
-2. Remove `src/routes/wordmark/` and `src/routes/ocean/` (unless the design adopts the ocean), remove `src/lib/motion.ts` if nothing else uses it, and swap `src/routes/+page.svelte` for the real home. Add `src/routes/+error.svelte` from the 404 artboards.
+2. Remove `src/routes/wordmark/`. Keep `src/routes/ocean/` and lift it to the shared layout as a fixed full-viewport background on Home and 404. Keep `src/lib/motion.ts` while the ocean uses it. Swap `src/routes/+page.svelte` for the real home. Add `src/routes/+error.svelte` from the 404 artboards (menubar + centered 404 + BACK TO HOME, no Window). Cap content at 1440. Pin the menubar.
 3. Lift the viewport lock in `layout.css` — the designed home scrolls. Document the choice in [SITE.md](./SITE.md).
 4. Remove `helvetiker_regular.typeface.json` if nothing else uses it.
 5. Rewrite this document (or replace it with the new Page doc) and update the catalog.
@@ -407,9 +407,9 @@ The font is the Three.js example face, vendored because npm `three` no longer sh
 
 `overflow: hidden` on `html, body` will clip any future scrolling page until the layout CSS is changed. See [SITE.md](./SITE.md).
 
-### Ocean is a proof of concept
+### Ocean is designed, still placeholder-only in `src/`
 
-It is not on the fig. See [DESIGN.md](./DESIGN.md) before using it outside this placeholder.
+The fig adopts the ocean as the global desktop on Home and 404 ([DESIGN.md](./DESIGN.md)). This route still mounts it only behind the wordmark. A later implementation pass lifts it to the layout.
 
 ### Ocean cost
 

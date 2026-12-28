@@ -1,6 +1,6 @@
 # Krampus Application
 
-End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is the personal developer portfolio; it currently ships a full-viewport 3D placeholder on `/`. The replacement Home and 404 are designed in [DESIGN.md](./DESIGN.md) and not yet implemented.
+End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is the personal developer portfolio; it currently ships a full-viewport 3D placeholder on `/`. The replacement Home and 404 are designed in [DESIGN.md](./DESIGN.md) (pixel ocean desktop, 1440 content column, sticky menubar, 404 without a Window) and not yet implemented in `src/`.
 
 ---
 
@@ -10,7 +10,7 @@ End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is th
 |--------------|--------|-----------|-------------|
 | `shared` | Root layout | `src/routes/+layout.svelte` | Icons, SEO/social meta, locked `100dvh` shell, Tailwind via `layout.css` |
 | `sibling` | Home placeholder | `/` | Frame, ocean background, wordmark, tests. [HOME.md](./HOME.md) |
-| `upstream` | Design | `design/` | Real `/` and 404 artboards. Not implemented yet. [DESIGN.md](./DESIGN.md) |
+| `upstream` | Design | `design/` | Real `/` and 404: ocean desktop, 1440 content column, sticky menubar. Not implemented in `src/` yet. [DESIGN.md](./DESIGN.md) |
 | `consumes` | Vite / SvelteKit | `vite.config.ts` | Dev server, build, adapter-static, forced runes |
 | `consumes` | GitHub Pages | `.github/workflows/pages.yml` | Static host at `https://krampus-nuggets.github.io/krampus/` |
 | `consumes` | Three.js | `three` in `package.json` | Used only by the home wordmark; see [HOME.md](./HOME.md) |
@@ -426,7 +426,7 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 ### Placeholder home
 
-`/` is a holding pattern (Three.js wordmark over a proof-of-concept ocean), not portfolio content. The replacement is designed in [DESIGN.md](./DESIGN.md) (`design/krampus-design.fig` Home artboards). Replace `/` and [HOME.md](./HOME.md) in a later implementation pass.
+`/` is a holding pattern (Three.js wordmark over a pixel ocean), not portfolio content. The replacement is designed in [DESIGN.md](./DESIGN.md) (`design/krampus-design.fig` Home artboards): keep the ocean as the global background, cap content at 1440, pin the menubar, and drop the wordmark. Replace `/` and [HOME.md](./HOME.md) in a later implementation pass.
 
 ### Viewport does not scroll
 
@@ -434,7 +434,7 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 ### 404 is undeclared in `src/`
 
-`adapter-static` uses `fallback: '404.html'`. There is no `src/routes/+error.svelte`. The 404 chrome is on the fig ([DESIGN.md](./DESIGN.md)); implement it with `+error.svelte` when `/` is replaced.
+`adapter-static` uses `fallback: '404.html'`. There is no `src/routes/+error.svelte`. The 404 is on the fig ([DESIGN.md](./DESIGN.md)): sticky menubar, ocean, centered 404, BACK TO HOME, no Window. Implement it with `+error.svelte` when `/` is replaced.
 
 ### Raster-in-SVG favicon
 

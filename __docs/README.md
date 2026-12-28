@@ -23,8 +23,8 @@ Document kinds:
 |----------|------|------|--------------------|
 | [BASE.md](./BASE.md) | Project | Repo layout and where code belongs | `src/`, `__docs/`, `.cursor/`, `design/` |
 | [SITE.md](./SITE.md) | Application | SvelteKit portfolio app (currently a full-viewport 3D placeholder on `/`) | `src/routes`, `src/lib`, `vite.config.ts` |
-| [HOME.md](./HOME.md) | Page | Placeholder `/` — black inset frame, pixelated ocean background (proof of concept), and spinning Three.js “krampus.” wordmark | `src/routes/+page.svelte`, `src/routes/ocean/`, `src/routes/wordmark/` |
-| [DESIGN.md](./DESIGN.md) | Design | OpenPencil board/fig, monotone window OS, Home and 404 artboards | `design/` |
+| [HOME.md](./HOME.md) | Page | Placeholder `/` — black inset frame, pixelated ocean (now the designed desktop), spinning Three.js “krampus.” wordmark | `src/routes/+page.svelte`, `src/routes/ocean/`, `src/routes/wordmark/` |
+| [DESIGN.md](./DESIGN.md) | Design | OpenPencil board/fig: ocean desktop, 1440 column, sticky menubar, Home and 404 artboards | `design/` |
 
 ## Authoring checklist
 

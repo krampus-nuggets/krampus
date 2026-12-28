@@ -49,7 +49,7 @@ Where new code belongs is documented in [`__docs/BASE.md`](__docs/BASE.md).
 | [`__docs/BASE.md`](__docs/BASE.md) | Repo layout and where code belongs |
 | [`__docs/SITE.md`](__docs/SITE.md) | The SvelteKit application |
 | [`__docs/HOME.md`](__docs/HOME.md) | Placeholder home (`/`) |
-| [`__docs/DESIGN.md`](__docs/DESIGN.md) | OpenPencil design process, Home and 404 artboards |
+| [`__docs/DESIGN.md`](__docs/DESIGN.md) | OpenPencil design process, ocean desktop, Home and 404 artboards |
 
 ## Getting started
 
