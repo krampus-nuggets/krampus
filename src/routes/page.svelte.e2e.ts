@@ -14,6 +14,7 @@ import {
 	canonicalUrl,
 	websiteJsonLd
 } from '../lib/meta';
+import { gridSize } from './ocean/grid';
 
 const viewports = [
 	{ width: 390, height: 844 },
@@ -26,14 +27,27 @@ async function assertPlaceholder(page: Page) {
 	await expect(page).toHaveTitle(SITE_TITLE);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(SITE_TITLE);
 
-	const canvas = page.locator('canvas');
-	await expect(canvas).toBeVisible();
-	const box = await canvas.boundingBox();
-	expect(box).not.toBeNull();
-	expect(box?.width ?? 0).toBeGreaterThan(0);
-	expect(box?.height ?? 0).toBeGreaterThan(0);
-
 	const stage = page.locator('[data-stage]');
+	const stageSize = await stage.evaluate((element) => ({
+		width: element.clientWidth,
+		height: element.clientHeight
+	}));
+
+	for (const canvas of [
+		page.locator('[data-ocean] canvas'),
+		page.locator('[data-wordmark] canvas')
+	]) {
+		await expect(canvas).toBeVisible();
+		const box = await canvas.boundingBox();
+		expect(box?.width ?? 0).toBeGreaterThanOrEqual(stageSize.width);
+		expect(box?.height ?? 0).toBeGreaterThanOrEqual(stageSize.height);
+	}
+
+	const grid = gridSize(stageSize.width, stageSize.height);
+	await expect(page.locator('[data-ocean] canvas')).toHaveJSProperty('width', grid.columns);
+	await expect(page.locator('[data-ocean] canvas')).toHaveJSProperty('height', grid.rows);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '0');
+
 	await expect(stage).toHaveCSS('border-top-width', '3px');
 	await expect(stage).toHaveCSS('border-right-width', '3px');
 	await expect(stage).toHaveCSS('border-bottom-width', '3px');
@@ -119,6 +133,13 @@ async function assertSiteMetadata(page: Page) {
 	expect(parsed).toEqual(websiteJsonLd(originUrl));
 }
 
+async function captureStageCorner(page: Page): Promise<Buffer> {
+	const box = await page.locator('[data-stage]').boundingBox();
+	return page.screenshot({
+		clip: { x: (box?.x ?? 0) + 3, y: (box?.y ?? 0) + 3, width: 320, height: 200 }
+	});
+}
+
 for (const viewport of viewports) {
 	test(`placeholder fills ${viewport.width}x${viewport.height} without scrolling`, async ({
 		page
@@ -128,6 +149,31 @@ for (const viewport of viewports) {
 		await assertPlaceholder(page);
 	});
 }
+
+test('ocean moves behind the wordmark', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	await assertPlaceholder(page);
+
+	const first = await captureStageCorner(page);
+	await expect.poll(async () => (await captureStageCorner(page)).equals(first)).toBe(false);
+});
+
+test('ocean holds a still frame with reduced motion', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	await assertPlaceholder(page);
+
+	const first = await captureStageCorner(page);
+	await page.waitForTimeout(1000);
+	expect((await captureStageCorner(page)).equals(first)).toBe(true);
+
+	await page.locator('[data-ocean]').evaluate((element) => {
+		element.style.visibility = 'hidden';
+	});
+	expect((await captureStageCorner(page)).equals(first)).toBe(false);
+});
 
 test('serves favicon assets and site metadata on /', async ({ page, request }) => {
 	for (const path of [

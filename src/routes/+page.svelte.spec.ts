@@ -28,4 +28,13 @@ describe('+page.svelte', () => {
 		expect(stageStyle.borderTopColor).toBe('rgb(255, 255, 255)');
 		expect(stageStyle.backgroundColor).toBe('rgb(0, 0, 0)');
 	});
+
+	it('layers the ocean behind the wordmark inside the stage', () => {
+		render(Page);
+
+		const layers = [...(document.querySelector('[data-stage]')?.children ?? [])];
+		expect(layers).toHaveLength(2);
+		expect(layers[0].hasAttribute('data-ocean')).toBe(true);
+		expect(layers[1].hasAttribute('data-wordmark')).toBe(true);
+	});
 });

@@ -43,10 +43,6 @@ export function cameraDistance(
 	return Math.max(distForHeight, distForWidth) + Math.max(boundsDepth, 0);
 }
 
-export function shouldAnimate(prefersReducedMotion: boolean, documentHidden: boolean): boolean {
-	return !prefersReducedMotion && !documentHidden;
-}
-
 export function shouldAntialias(pixelRatio: number): boolean {
 	return pixelRatio <= 1;
 }

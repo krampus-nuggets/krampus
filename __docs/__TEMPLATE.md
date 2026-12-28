@@ -23,6 +23,7 @@ that is clearer):
 - Component    — reusable UI in `src/lib`
 - Library      — shared non-UI module in `src/lib`
 - Integration  — external API or service the site consumes
+- Design       — OpenPencil board/fig process (`design/`)
 
 Examples: "{Name} Application", "{Name} Page", "{Name} Component",
 "{Name} Library", "{Name} Integration".

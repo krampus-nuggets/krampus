@@ -24,6 +24,7 @@ krampus
 ├─ src/
 │  ├─ routes/          # pages and layouts
 │  └─ lib/             # shared modules and components (#lib)
+├─ design/             # OpenPencil board and fig
 ├─ __docs/             # project documentation
 ├─ .github/            # GitHub Actions (Pages CI and deploy)
 └─ .cursor/            # MCP config and project rules
@@ -33,6 +34,7 @@ krampus
 |------|------|
 | `src/routes` | SvelteKit pages and layouts |
 | `src/lib` | Shared UI and modules, imported as `#lib` |
+| `design/` | OpenPencil board (`krampus-board.jam`) and fig (`krampus-design.fig`) |
 | `__docs` | End-to-end documentation |
 | `.github` | GitHub Actions for Pages CI and deploy |
 | `.cursor` | MCP servers and Cursor rules |
@@ -47,6 +49,7 @@ Where new code belongs is documented in [`__docs/BASE.md`](__docs/BASE.md).
 | [`__docs/BASE.md`](__docs/BASE.md) | Repo layout and where code belongs |
 | [`__docs/SITE.md`](__docs/SITE.md) | The SvelteKit application |
 | [`__docs/HOME.md`](__docs/HOME.md) | Placeholder home (`/`) |
+| [`__docs/DESIGN.md`](__docs/DESIGN.md) | OpenPencil design process, Home and 404 artboards |
 
 ## Getting started
 
