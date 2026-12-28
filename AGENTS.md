@@ -1,8 +1,10 @@
 # Krampus agent notes
 
-Repo layout and where code belongs are in `__docs/BASE.md`. The SvelteKit application is documented in `__docs/SITE.md`.
+Repo layout and where code belongs are in `__docs/BASE.md`. The SvelteKit application is documented in `__docs/SITE.md`. Design process and OpenPencil files are in `__docs/DESIGN.md`.
 
 New documents copy `__docs/__TEMPLATE.md` and get a catalog row in `__docs/README.md`. See `.cursor/rules/docs.mdc`.
+
+Visual and UI changes start in `design/` (board then fig). Do not invent screens in `src/` that are not on the fig. See `.cursor/rules/design.mdc`.
 
 `temp/` is local scratch. Do not document it, cite it, or commit it. See `.cursor/rules/base.mdc`.
 

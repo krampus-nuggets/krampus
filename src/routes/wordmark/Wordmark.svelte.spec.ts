@@ -13,4 +13,12 @@ describe('Wordmark.svelte', () => {
 		expect(canvas).not.toBeNull();
 		expect(canvas?.getAttribute('aria-hidden')).toBe('true');
 	});
+
+	it('hides the flat heading once the scene is ready and keeps it accessible', async () => {
+		render(Wordmark);
+
+		const heading = page.getByRole('heading', { level: 1 });
+		await expect.element(heading).toHaveStyle({ opacity: '0' });
+		await expect.element(heading).toHaveTextContent('krampus.');
+	});
 });

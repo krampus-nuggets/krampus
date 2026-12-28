@@ -13,6 +13,7 @@ Document kinds:
 - **Component** — reusable UI in `src/lib`
 - **Library** — shared non-UI module in `src/lib`
 - **Integration** — external API or service the site consumes
+- **Design** — OpenPencil board/fig process and aesthetic contract (`design/`)
 
 `Project` is reserved for [`BASE.md`](./BASE.md).
 
@@ -20,14 +21,15 @@ Document kinds:
 
 | Document | Kind | Role | Primary code roots |
 |----------|------|------|--------------------|
-| [BASE.md](./BASE.md) | Project | Repo layout and where code belongs | `src/`, `__docs/`, `.cursor/` |
+| [BASE.md](./BASE.md) | Project | Repo layout and where code belongs | `src/`, `__docs/`, `.cursor/`, `design/` |
 | [SITE.md](./SITE.md) | Application | SvelteKit portfolio app (currently a full-viewport 3D placeholder on `/`) | `src/routes`, `src/lib`, `vite.config.ts` |
-| [HOME.md](./HOME.md) | Page | Placeholder `/` — black inset frame and spinning Three.js “krampus.” wordmark | `src/routes/+page.svelte`, `src/routes/wordmark/` |
+| [HOME.md](./HOME.md) | Page | Placeholder `/` — black inset frame, pixelated ocean background (proof of concept), and spinning Three.js “krampus.” wordmark | `src/routes/+page.svelte`, `src/routes/ocean/`, `src/routes/wordmark/` |
+| [DESIGN.md](./DESIGN.md) | Design | OpenPencil board/fig, monotone window OS, Home and 404 artboards | `design/` |
 
 ## Authoring checklist
 
 1. Copy [`__TEMPLATE.md`](./__TEMPLATE.md) to `__docs/{NAME}.md`.
-2. Choose a document kind (`Application`, `Page`, `Component`, `Library`, or `Integration`) and set the H1 accordingly.
+2. Choose a document kind (`Application`, `Page`, `Component`, `Library`, `Integration`, or `Design`) and set the H1 accordingly.
 3. Fill **Related Systems** and **Extension Points** even for small features.
 4. Cite file paths, function names, and route or form-action contracts. Link [`BASE.md`](./BASE.md) for repo-wide layout instead of duplicating it.
 5. Link sibling docs in this catalog instead of duplicating shared structure.

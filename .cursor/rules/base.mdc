@@ -9,7 +9,8 @@ Krampus is a SvelteKit developer portfolio. Do not add website features unless a
 
 ## Surfaces
 
-- `__docs/` — source of truth for all project information. Layout: `__docs/BASE.md`. Site: `__docs/SITE.md`. New docs: `__docs/__TEMPLATE.md`.
+- `__docs/` — source of truth for all project information. Layout: `__docs/BASE.md`. Site: `__docs/SITE.md`. Design: `__docs/DESIGN.md`. New docs: `__docs/__TEMPLATE.md`.
+- `design/` — OpenPencil board and fig. Visual changes start there. See `__docs/DESIGN.md` and `.cursor/rules/design.mdc`.
 - `.cursor/` — MCP at `.cursor/mcp.json`; rules in `.cursor/rules/`.
 - `README.md` — overview and getting started only.
 - `AGENTS.md` — agent notes.

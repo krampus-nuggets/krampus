@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { SITE_TITLE } from '#lib/meta.js';
+	import Ocean from './ocean/Ocean.svelte';
 	import Wordmark from './wordmark/Wordmark.svelte';
 </script>
 
@@ -9,6 +10,7 @@
 
 <div class="frame" data-frame>
 	<div class="stage" data-stage>
+		<Ocean />
 		<Wordmark />
 	</div>
 </div>

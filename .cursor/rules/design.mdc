@@ -1,0 +1,34 @@
+---
+description: OpenPencil-first flow for visual and UI changes
+alwaysApply: true
+---
+
+# Design
+
+Visual and UI changes start in OpenPencil, not in `src/`. Process: [`__docs/DESIGN.md`](../../__docs/DESIGN.md).
+
+## Files
+
+- Board (IA, references, decisions): `design/krampus-board.jam`
+- Fig (tokens, components, screens): `design/krampus-design.fig`
+- Do not create parallel design filenames. Save back to those stubs.
+- `agent_name` is `Krampus` on OpenPencil MCP calls.
+
+## Flow
+
+1. Board first if IA or direction changed.
+2. Update the fig (variables, components, artboards).
+3. `export_image` and `lint`. `save_document`.
+4. Update `__docs/DESIGN.md` if tokens, IA, or screens changed.
+5. Only then implement in `src/`.
+
+## Do not
+
+- Invent screens in `src/` that are not on the fig.
+- Add in-site navigation. `/` is the scrolling SPA; 404 is the only other surface.
+- Use accent color on chrome. Monotone: black, white, gray.
+
+```txt
+❌ BAD: restyle +page.svelte to match a verbal brief
+✅ GOOD: edit Home / 1440 on the fig, save, then implement
+```

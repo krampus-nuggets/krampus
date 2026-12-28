@@ -1,6 +1,5 @@
 import {
 	BufferGeometry,
-	Color,
 	Float32BufferAttribute,
 	FrontSide,
 	Group,
@@ -17,13 +16,13 @@ import {
 } from 'three';
 import { FontLoader, type FontData } from 'three/addons/loaders/FontLoader.js';
 import fontJson from '#lib/assets/helvetiker_regular.typeface.json';
+import { shouldAnimate } from '#lib/motion.js';
 import {
 	CAMERA_FOV,
 	capPixelRatio,
 	cameraDistance,
 	centerOffset,
 	REDUCED_MOTION_ANGLE,
-	shouldAnimate,
 	shouldAntialias,
 	SPIN_RADIANS_PER_SECOND,
 	WORDMARK_TEXT
@@ -96,7 +95,6 @@ export function createWordmark(canvas: HTMLCanvasElement): WordmarkHandle {
 	wordmark.add(stroke);
 
 	const scene = new Scene();
-	scene.background = new Color(0x000000);
 	scene.add(wordmark);
 
 	const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
@@ -109,11 +107,11 @@ export function createWordmark(canvas: HTMLCanvasElement): WordmarkHandle {
 
 	const renderer = new WebGLRenderer({
 		canvas,
-		alpha: false,
+		alpha: true,
 		antialias: shouldAntialias(initialRatio),
 		powerPreference: 'low-power'
 	});
-	renderer.setClearColor(0x000000, 1);
+	renderer.setClearColor(0x000000, 0);
 
 	const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 	let prefersReducedMotion = motionQuery.matches;

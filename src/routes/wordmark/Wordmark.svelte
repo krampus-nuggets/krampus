@@ -2,6 +2,8 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { WORDMARK_TEXT } from './fit';
 
+	let sceneReady = $state(false);
+
 	const attachWordmark: Attachment<HTMLCanvasElement> = (canvas) => {
 		let disposed = false;
 		let dispose = () => {};
@@ -12,6 +14,7 @@
 			}
 
 			dispose = createWordmark(canvas).dispose;
+			sceneReady = true;
 		});
 
 		return () => {
@@ -21,8 +24,8 @@
 	};
 </script>
 
-<div class="wordmark">
-	<h1>{WORDMARK_TEXT}</h1>
+<div class="wordmark" data-wordmark>
+	<h1 class={{ covered: sceneReady }}>{WORDMARK_TEXT}</h1>
 	<canvas aria-hidden="true" {@attach attachWordmark}></canvas>
 </div>
 
@@ -45,6 +48,10 @@
 		font-weight: 400;
 		letter-spacing: 0.02em;
 		pointer-events: none;
+	}
+
+	.covered {
+		opacity: 0;
 	}
 
 	canvas {

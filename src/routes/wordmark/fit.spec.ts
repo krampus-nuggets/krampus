@@ -4,7 +4,6 @@ import {
 	capPixelRatio,
 	centerOffset,
 	PIXEL_BUDGET,
-	shouldAnimate,
 	shouldAntialias
 } from './fit';
 
@@ -43,15 +42,6 @@ describe('cameraDistance', () => {
 		const withoutDepth = cameraDistance(8, 1, 0, 16 / 9);
 		const withDepth = cameraDistance(8, 1, 2, 16 / 9);
 		expect(withDepth).toBeGreaterThan(withoutDepth);
-	});
-});
-
-describe('shouldAnimate', () => {
-	it('animates only when the tab is visible and motion is allowed', () => {
-		expect(shouldAnimate(false, false)).toBe(true);
-		expect(shouldAnimate(true, false)).toBe(false);
-		expect(shouldAnimate(false, true)).toBe(false);
-		expect(shouldAnimate(true, true)).toBe(false);
 	});
 });
 

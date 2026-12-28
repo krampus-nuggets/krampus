@@ -1,6 +1,6 @@
 # Krampus Application
 
-End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is the personal developer portfolio; it currently ships a full-viewport 3D placeholder on `/` while the real design is in progress.
+End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is the personal developer portfolio; it currently ships a full-viewport 3D placeholder on `/`. The replacement Home and 404 are designed in [DESIGN.md](./DESIGN.md) and not yet implemented.
 
 ---
 
@@ -9,7 +9,8 @@ End-to-end documentation for the Krampus SvelteKit app in `src/`. The site is th
 | Relationship | System | Mechanism | Notes / doc |
 |--------------|--------|-----------|-------------|
 | `shared` | Root layout | `src/routes/+layout.svelte` | Icons, SEO/social meta, locked `100dvh` shell, Tailwind via `layout.css` |
-| `sibling` | Home placeholder | `/` | Frame, wordmark, tests. [HOME.md](./HOME.md) |
+| `sibling` | Home placeholder | `/` | Frame, ocean background, wordmark, tests. [HOME.md](./HOME.md) |
+| `upstream` | Design | `design/` | Real `/` and 404 artboards. Not implemented yet. [DESIGN.md](./DESIGN.md) |
 | `consumes` | Vite / SvelteKit | `vite.config.ts` | Dev server, build, adapter-static, forced runes |
 | `consumes` | GitHub Pages | `.github/workflows/pages.yml` | Static host at `https://krampus-nuggets.github.io/krampus/` |
 | `consumes` | Three.js | `three` in `package.json` | Used only by the home wordmark; see [HOME.md](./HOME.md) |
@@ -54,14 +55,14 @@ Repo layout is [BASE.md](./BASE.md).
 
 ### End-to-end narrative
 
-A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which injects favicon and webmanifest links, site-wide SEO and social meta from `#lib/meta.js`, imports Tailwind via `layout.css`, and wraps the page in a black non-scrolling shell. `/` is the placeholder home documented in [HOME.md](./HOME.md): inset frame, 3px white border, spinning “krampus.” wordmark. There are no other public routes.
+A visitor hits the origin. SvelteKit renders `src/routes/+layout.svelte`, which injects favicon and webmanifest links, site-wide SEO and social meta from `#lib/meta.js`, imports Tailwind via `layout.css`, and wraps the page in a black non-scrolling shell. `/` is the placeholder home documented in [HOME.md](./HOME.md): inset frame, 3px white border, pixelated black ocean, spinning “krampus.” wordmark. There are no other public routes.
 
 ### In scope / out of scope
 
 | In scope | Out of scope |
 |----------|----------------|
-| Root layout, `layout.css`, `app.html`, shared `#lib` assets | Wordmark geometry, spin, and fit math — [HOME.md](./HOME.md) |
-| Vite, Vitest, and Playwright config that run the app | Future portfolio sections (about, work, contact) — add Page docs when they exist |
+| Root layout, `layout.css`, `app.html`, shared `#lib` assets | Wordmark geometry, spin, fit math, and the ocean background — [HOME.md](./HOME.md) |
+| Vite, Vitest, and Playwright config that run the app | Future portfolio windows on `/` (not extra routes) — [DESIGN.md](./DESIGN.md) |
 | GitHub Pages static deploy (`adapter-static`, `.github/workflows/pages.yml`) | Inventing a monorepo or `packages/` tree — see [BASE.md](./BASE.md) |
 
 ### Technology stack
@@ -130,7 +131,7 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 ### Shared library (`src/lib`)
 
-`#lib` maps to `src/lib` via `package.json` `imports`. The barrel `src/lib/index.ts` is empty. Site identity lives in `src/lib/meta.ts` (imported as `#lib/meta.js`). Favicons and `site.webmanifest` live in `static/`. The Helvetiker typeface for the home wordmark stays in `#lib/assets`.
+`#lib` maps to `src/lib` via `package.json` `imports`. The barrel `src/lib/index.ts` is empty. Site identity lives in `src/lib/meta.ts` (imported as `#lib/meta.js`). The reduced-motion and tab-visibility gate lives in `src/lib/motion.ts` (`#lib/motion.js`). Favicons and `site.webmanifest` live in `static/`. The Helvetiker typeface for the home wordmark stays in `#lib/assets`.
 
 ---
 
@@ -149,17 +150,17 @@ Placeholder documented in [HOME.md](./HOME.md). No load function.
 
 4. Layout writes icon `<link>`s (`asset()` against `static/`), description, theme-color, color-scheme, Open Graph, Twitter, canonical, and JSON-LD in `<svelte:head>`. `canonicalUrl()` / `absoluteUrl()` use the request origin when `page.url` is `http:` or `https:`.
 5. Layout renders `[data-shell]` then `{@render children()}`.
-6. `/` writes `<title>` from `SITE_TITLE` and follows the home flow in [HOME.md](./HOME.md) (frame, heading, client-only Three.js).
+6. `/` writes `<title>` from `SITE_TITLE` and follows the home flow in [HOME.md](./HOME.md) (frame, heading, client-only WebGL2 ocean and Three.js wordmark).
 
 ### 3. Tests
 
-7. Vitest `server` runs `src/lib/meta.spec.ts`, `src/routes/+layout.spec.ts`, and `src/routes/wordmark/fit.spec.ts`.
-8. Vitest `client` renders `+layout.svelte`, `+page.svelte`, and `Wordmark.svelte`.
-9. Playwright e2e builds the app with `ORIGIN=http://localhost:4173`, previews on port 4173, asserts `/` at four viewports, and checks head tags plus `static/` icon URLs. Details in [HOME.md](./HOME.md).
+7. Vitest `server` runs `src/lib/meta.spec.ts`, `src/lib/motion.spec.ts`, `src/routes/+layout.spec.ts`, `src/routes/ocean/grid.spec.ts`, and `src/routes/wordmark/fit.spec.ts`.
+8. Vitest `client` renders `+layout.svelte`, `+page.svelte`, `Ocean.svelte`, and `Wordmark.svelte`.
+9. Playwright e2e builds the app with `ORIGIN=http://localhost:4173`, previews on port 4173, asserts `/` at four viewports, checks that the ocean moves and holds still with reduced motion, and checks head tags plus `static/` icon URLs. Details in [HOME.md](./HOME.md).
 
 ### 4. Result
 
-10. The visitor sees a black, non-scrolling frame with a spinning “krampus.” wordmark.
+10. The visitor sees a black, non-scrolling frame with a spinning “krampus.” wordmark over a drifting pixel ocean.
 
 ---
 
@@ -177,6 +178,7 @@ src/routes/
   +page.svelte                           # placeholder home
   +page.svelte.spec.ts                   # component test
   page.svelte.e2e.ts                     # Playwright e2e
+  ocean/                                 # route-local WebGL2 ocean background (HOME.md)
   wordmark/                              # route-local 3D wordmark (HOME.md)
 ```
 
@@ -187,6 +189,8 @@ src/lib/
   index.ts                               # #lib barrel (empty)
   meta.ts                                # SITE_* strings, canonicalUrl, websiteJsonLd
   meta.spec.ts                           # unit tests for meta helpers
+  motion.ts                              # shouldAnimate (reduced motion, hidden tab)
+  motion.spec.ts                         # unit test for shouldAnimate
   assets/
     helvetiker_regular.typeface.json     # home wordmark font
 ```
@@ -221,8 +225,10 @@ Bootstrap welcome, `DemoLinks`, `/demo/playwright`, and `src/lib/vitest-examples
 | File / system | Role |
 |---------------|------|
 | [BASE.md](./BASE.md) | Repo layout and where new code belongs |
-| [HOME.md](./HOME.md) | Placeholder `/` page and Three.js wordmark |
+| [HOME.md](./HOME.md) | Placeholder `/` page, ocean background, and Three.js wordmark |
+| [DESIGN.md](./DESIGN.md) | OpenPencil board/fig for the real `/` and 404 |
 | `.cursor/rules/test.mdc` | Required test layers and file names |
+| `.cursor/rules/design.mdc` | Visual changes start in `design/` |
 | `.cursor/mcp.json` | MCP servers (open-pencil) |
 | `.github/workflows/pages.yml` | CI gate and GitHub Pages deploy |
 
@@ -230,7 +236,7 @@ Bootstrap welcome, `DemoLinks`, `/demo/playwright`, and `src/lib/vitest-examples
 
 ## Implementation Modules
 
-Home page modules (`Wordmark`, `createWordmark`, `fit.ts`) are documented in [HOME.md](./HOME.md).
+Home page modules (`Ocean`, `createOcean`, `grid.ts`, `Wordmark`, `createWordmark`, `fit.ts`) and `src/lib/motion.ts` are documented in [HOME.md](./HOME.md).
 
 ### Root layout options (`src/routes/+layout.ts`)
 
@@ -383,12 +389,13 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 ### Recipe: Add a page
 
-1. Add `src/routes/{path}/+page.svelte`. Put shared UI in `src/lib`, not under another route.
-2. Add `src/routes/{path}/{name}.e2e.ts`. Add `*.svelte.spec.ts` for new components and `*.spec.ts` for new modules.
-3. If the page must scroll, lift the `overflow: hidden` lock in `layout.css` / `[data-shell]` and document it here.
-4. Do not put page-specific UI in `src/lib`. Do not add comments in source; update this document or a new Page doc instead.
-5. Add a catalog row in [`README.md`](./README.md) if the page gets its own `__docs` file.
-6. Verify: `yarn check`, then `yarn test`.
+1. Draw the surface on the fig first. [DESIGN.md](./DESIGN.md). The designed product is `/` plus 404 only — do not add in-site nav.
+2. Add `src/routes/{path}/+page.svelte`. Put shared UI in `src/lib`, not under another route.
+3. Add `src/routes/{path}/{name}.e2e.ts`. Add `*.svelte.spec.ts` for new components and `*.spec.ts` for new modules.
+4. If the page must scroll, lift the `overflow: hidden` lock in `layout.css` / `[data-shell]` and document it here.
+5. Do not put page-specific UI in `src/lib`. Do not add comments in source; update this document or a new Page doc instead.
+6. Add a catalog row in [`README.md`](./README.md) if the page gets its own `__docs` file.
+7. Verify: `yarn check`, then `yarn test`.
 
 ### Recipe: Add a `src/lib` component
 
@@ -421,11 +428,15 @@ This application is a single SvelteKit tree. It is meant to absorb new pages und
 
 ### Placeholder home
 
-`/` is a Three.js holding pattern, not portfolio content. Replace it and [HOME.md](./HOME.md) when the design exists.
+`/` is a holding pattern (Three.js wordmark over a proof-of-concept ocean), not portfolio content. The replacement is designed in [DESIGN.md](./DESIGN.md) (`design/krampus-design.fig` Home artboards). Replace `/` and [HOME.md](./HOME.md) in a later implementation pass.
 
 ### Viewport does not scroll
 
-`html, body` and `[data-shell]` are overflow-locked for the placeholder. A later scrolling page must change that CSS first.
+`html, body` and `[data-shell]` are overflow-locked for the placeholder. The designed home scrolls; implementation must lift that CSS first.
+
+### 404 is undeclared in `src/`
+
+`adapter-static` uses `fallback: '404.html'`. There is no `src/routes/+error.svelte`. The 404 chrome is on the fig ([DESIGN.md](./DESIGN.md)); implement it with `+error.svelte` when `/` is replaced.
 
 ### Raster-in-SVG favicon
 
@@ -439,9 +450,9 @@ Canonical, `og:url`, and `og:image` are baked at `yarn build` from `page.url`. T
 
 `og:image` is the 512×512 web-app icon, so the Twitter card is `summary` rather than `summary_large_image`. A dedicated 1200×630 image is not in the tree.
 
-### No portfolio information architecture
+### No portfolio information architecture in `src/`
 
-There are no about, work, or contact routes. Add Page documents when those routes exist; do not grow this Application doc into a page catalog.
+About, work, and contact are windows on `/` in [DESIGN.md](./DESIGN.md), not extra SvelteKit routes. Do not grow this Application doc into a page catalog.
 
 ---
 

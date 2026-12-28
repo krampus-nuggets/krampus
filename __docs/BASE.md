@@ -1,6 +1,6 @@
 # Krampus Project
 
-Repo layout and where code belongs for Krampus, a single SvelteKit developer portfolio. The application itself is documented in [`SITE.md`](./SITE.md).
+Repo layout and where code belongs for Krampus, a single SvelteKit developer portfolio. The application itself is documented in [`SITE.md`](./SITE.md). Design files and process are [`DESIGN.md`](./DESIGN.md).
 
 Krampus is one TypeScript app, not a monorepo. The package manager is Yarn. Svelte 5 runes are forced for project files in [`vite.config.ts`](../vite.config.ts).
 
@@ -14,14 +14,17 @@ krampus
 │  ├─ lib/
 │  │  ├─ index.ts           # #lib barrel
 │  │  ├─ meta.ts            # site name, title, description, URL helpers
+│  │  ├─ motion.ts          # reduced-motion and hidden-tab gate
 │  │  └─ assets/            # vendored typeface
 │  └─ routes/
 │     ├─ +layout.ts         # prerender, trailingSlash
 │     ├─ +layout.svelte     # root layout
 │     ├─ layout.css         # Tailwind entry + viewport lock
 │     ├─ +page.svelte       # home
+│     ├─ ocean/             # route-local ocean background (placeholder)
 │     └─ wordmark/          # route-local 3D wordmark (placeholder)
 ├─ static/                  # unhashed public files (robots, favicons, webmanifest)
+├─ design/                  # OpenPencil board and fig (DESIGN.md)
 ├─ __docs/                  # project documentation
 ├─ .github/workflows/       # GitHub Actions (Pages CI and deploy)
 ├─ .cursor/
@@ -42,10 +45,11 @@ krampus
 | `src/app.html` | Document shell. `%sveltekit.head%` and `%sveltekit.body%`. |
 | `src/app.d.ts` | `App` namespace (`Error`, `Locals`, `PageData`, `PageState`, `Platform`). |
 | `static/` | Files served at well-known URLs without hashing: `robots.txt`, favicons, `site.webmanifest`. |
+| `design/` | OpenPencil stubs: `krampus-board.jam` (IA) and `krampus-design.fig` (screens). [DESIGN.md](./DESIGN.md). |
 | `__docs` | End-to-end documentation. Catalog: [`README.md`](./README.md). Template: [`__TEMPLATE.md`](./__TEMPLATE.md). |
 | `.github/workflows` | CI and GitHub Pages deploy. [`pages.yml`](../.github/workflows/pages.yml) runs on same-repo `dev` → `main` PRs and on push to `main`. |
 | `.cursor/mcp.json` | MCP servers for this project. |
-| `.cursor/rules` | Project rules (`base.mdc`, `docs.mdc`, `test.mdc`). |
+| `.cursor/rules` | Project rules (`base.mdc`, `docs.mdc`, `test.mdc`, `design.mdc`). |
 | `README.md` | Overview and getting started only. |
 | `AGENTS.md` | Agent notes. Points here and at [`SITE.md`](./SITE.md). |
 
@@ -62,6 +66,7 @@ krampus
 | SvelteKit server load / form action / API | `+page.server.ts`, `+layout.server.ts`, or `+server.ts` next to the route |
 | App-wide types | `src/app.d.ts` |
 | Documentation | `__docs/{NAME}.md` from [`__TEMPLATE.md`](./__TEMPLATE.md), plus a catalog row in [`README.md`](./README.md) |
+| Visual / UI design | `design/krampus-board.jam` then `design/krampus-design.fig`. See [DESIGN.md](./DESIGN.md). Do not invent screens in `src/` first. |
 | Cursor rule | `.cursor/rules/{name}.mdc` |
 | Unit test | `*.spec.ts` next to the module |
 | Component test | `*.svelte.spec.ts` next to the `.svelte` file |
@@ -99,6 +104,7 @@ A new page typically needs all three layers. See `.cursor/rules/test.mdc`.
 | Surface | Purpose |
 |---------|---------|
 | `__docs` | Source of truth for architecture, behavior, and how to extend the project |
+| `design/` | OpenPencil board and fig. [DESIGN.md](./DESIGN.md) |
 | `.cursor` | MCP tools and rules agents must follow |
 | `README.md` | Baseline overview and commands |
 | `AGENTS.md` | Short agent entry point into the docs and rules |
